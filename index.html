@@ -1113,7 +1113,7 @@ $('bkReset').addEventListener('click',()=>{D=structuredClone(SAMPLE);D.config={}
    O site lê esse arquivo ao abrir e confere de novo a cada 5 minutos.
    Se o arquivo não existir ou vier com erro, o site segue com as ofertas que já tem. */
 /* 1º o n8n (atualizado pelo robô); se ele falhar, o arquivo ofertas.json ao lado do site */
-const FONTES=['https://gauchinhodapromo.app.n8n.cloud/webhook/gauchinho/ofertas','ofertas.json'];let automatico=false,assinatura='',autoQuando=0;
+const FONTES=['ofertas.json','https://gauchinhodapromo.app.n8n.cloud/webhook/gauchinho/ofertas'];let automatico=false,assinatura='',autoQuando=0;
 async function buscarFonte(){for(const u of FONTES){try{const r=await fetch(u+(u.includes('?')?'&':'?')+'v='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)continue;const x=normaliza(await r.json());if(x&&(x.produtos.length||x.cupons.length))return x}catch(e){}}return null}
 const dataOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
 function normaliza(x){
