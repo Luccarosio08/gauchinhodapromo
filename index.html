@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gauchinho da Promo</title>
+<meta name="description" content="As melhores ofertas do Mercado Livre, da Amazon e da Shopee com os cupons certos já aplicados no preço.">
+<meta name="theme-color" content="#062e1a">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Gauchinho da Promo">
+<meta property="og:title" content="Gauchinho da Promo: só promoção boa aqui!">
+<meta property="og:description" content="Ofertas do Mercado Livre, da Amazon e da Shopee com os cupons certos já aplicados no preço.">
+<meta property="og:image" content="https://gauchinhodapromo.vercel.app/og-gauchinho.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: festivo e direto, como um balcão de feira com o Gauchinho anunciando a oferta
+IDEA: etiqueta de preço de bolicho: preço riscado, preço novo grande, cupom grampeado na etiqueta
+PICTURE: o Gauchinho oficial de joinha e cuia sobre as faixas diagonais da bandeira
+COLOUR and TYPE: bandeira do RS: verde dominante, vermelho nos preços, amarelo nos selos; Alfa Slab One + Nunito
+LAYOUT: faixa vermelha com personagem e contador, abas fixas, grade de etiquetas-produto
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17110f);--ink:light-dark(#1d1512,#f7efe9);--mute:light-dark(#6c5f59,#b9aaa2);
+--card:light-dark(#ffffff,#221a17);--line:light-dark(#eadfd8,#3a2e29);--soft:light-dark(#fbf3ee,#1e1714);
+--red:light-dark(#da291c,#ff5a4a);--flagr:#da291c;--flagg:#007a33;--flagy:#ffcd00;--prim:#007a33;--primd:#005c26;--green:light-dark(#007a33,#3fbf7a);--yel:#ffcd00;--yels:light-dark(#fff6cc,#2e2810)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.h2{font-size:32px;margin-bottom:6px}
+
+/* hero */
+
+
+
+
+
+
+
+
+
+
+
+.meter{margin-top:22px;text-align:left;display:inline-flex;flex-direction:column;background:#fff;color:#1d1512;border-radius:14px;padding:12px 18px;box-shadow:0 6px 0 #005c26;text-shadow:none}
+.meter small{font-size:13px;color:#6c5f59;font-weight:700}
+.meter b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(30px,5vw,44px);color:#007a33;white-space:nowrap}
+
+
+
+
+
+
+
+
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 16px;color:var(--mute);text-decoration:none;font-weight:800;border-bottom:4px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--green);border-color:var(--prim)}
+nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99px;font-size:13px;padding:0 7px}
+
+.view{display:none}.view.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+
+
+.inp{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.bar .inp{flex:1 1 180px}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--yels);border:2px dashed var(--yel);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:16px;font-weight:700}
+
+/* product tags */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.tag{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.tag .img{aspect-ratio:4/3;background:#fff;display:block;width:100%;object-fit:cover}
+.off{position:absolute;top:10px;right:10px;background:var(--yel);color:#1d1512;font-family:"Alfa Slab One",serif;font-size:18px;padding:6px 10px;border-radius:10px;transform:rotate(4deg);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.store{position:absolute;top:10px;left:10px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.s-ml{background:#ffe600;color:#2d3277}.s-amz{background:#232f3e;color:#ff9900}.s-sh{background:#ee4d2d;color:#fff}
+.tag .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
+.cat{font-size:13px;font-weight:800;color:var(--mute)}
+.obs{font-size:13px;font-weight:700;color:var(--mute)}
+
+.tag h3{font-family:Nunito,sans-serif;font-weight:800;font-size:17px;line-height:1.3}
+
+.now{font-family:"Alfa Slab One",serif;font-size:30px;color:var(--red);white-space:nowrap;line-height:1.1}
+.now small{font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:var(--mute);margin-left:6px}
+.cupom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--yels);border:2px dashed var(--yel);border-radius:12px;padding:6px 6px 6px 10px;font-size:14px}
+.cupom b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:15px;letter-spacing:.02em}
+.cupom .r{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.save{align-self:flex-start;background:light-dark(#e6f4ec,#173324);color:var(--green);font-weight:800;border-radius:8px;padding:2px 10px;font-size:15px;white-space:nowrap}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.btn{min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--prim);color:#fff;flex:1}.go:hover{background:var(--primd)}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.ghost[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.danger{background:transparent;border:2px solid var(--red);color:var(--red)}
+/* histórico de compras no celular: cada compra vira um bloco que cabe na tela (computador continua em tabela) */
+@media(max-width:700px){
+.hist thead{display:none}
+.hist,.hist tbody{display:block;width:100%}
+.hist tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 12px;align-items:end;padding:14px 0;border-bottom:1px solid var(--line)}
+.hist td{display:block;border:0;padding:0}
+.hist td:first-child{grid-column:1/-1;margin-bottom:6px;font-weight:700}
+.hist td.num{text-align:left}
+.hist td:last-child{text-align:right}
+.hist td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;color:var(--mute)}
+}
+.nopreco{display:block;font-weight:800;font-size:16px;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0}
+.fprice .nopreco{font-size:20px;padding:12px 16px}
+.hloja{display:block;margin-top:6px}.hloja .store{position:static;display:inline-block}
+.dests{margin-bottom:40px}.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.dgrid{grid-template-columns:1fr 1fr}}
+.tag.isdest{border:3px solid var(--prim);box-shadow:0 6px 0 var(--prim)}.isdest .dest{top:10px;left:10px;z-index:1}
+.mais{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:24px}.mais .btn{min-width:260px;min-height:52px;font-size:17px;box-shadow:0 5px 0 var(--primd)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:18px}
+
+/* coupons */
+.cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.cup{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.cup .l{padding:16px;display:flex;flex-direction:column;gap:6px}
+.cup .r{border-left:3px dashed var(--line);padding:16px 14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;background:var(--soft)}
+.code{font-family:"Alfa Slab One",serif;font-size:20px;letter-spacing:.02em;white-space:nowrap}
+.val{font-family:"Alfa Slab One",serif;font-size:26px;color:var(--red);line-height:1}
+.rules{display:flex;flex-wrap:wrap;gap:6px}
+.rules span{font-size:13px;font-weight:800;background:var(--soft);border-radius:99px;padding:2px 10px}
+.meta{font-size:14px;color:var(--mute)}
+.link{background:none;border:0;padding:0;text-align:left;color:var(--green);font-weight:800;text-decoration:underline;min-height:32px;align-self:flex-start}
+.cup.exp{opacity:.55}.cup.exp .code{text-decoration:line-through}
+
+/* savings / profile */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat{background:var(--soft);border-radius:18px;padding:18px}
+.stat small{color:var(--mute);font-weight:700;font-size:14px}
+.stat b{display:block;font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(26px,4vw,38px);white-space:nowrap}
+.rows{display:grid;gap:10px;margin-bottom:28px}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:12px;align-items:center;font-weight:700}
+.row .track{height:16px;background:var(--soft);border-radius:99px;overflow:hidden}
+.row .track i{display:block;height:100%;border-radius:99px}
+.row span:last-child{text-align:right;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:14px;color:var(--mute)}
+td.num,th.num{text-align:right;white-space:nowrap}
+.auth{max-width:520px}
+.seg{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin:16px 0}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:800}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.av{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--yel);color:#1d1512;display:grid;place-items:center;font-family:"Alfa Slab One",serif;font-size:40px;flex:none;border:3px solid var(--card);box-shadow:0 0 0 3px var(--prim)}
+.avpick{display:flex;align-items:center;gap:16px;font-weight:700}
+.avpick input{font-size:14px}
+.err{color:var(--red);font-weight:800;min-height:1.4em;font-size:15px;margin:0}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--prim)}
+.prof{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.prof h2{font-size:clamp(28px,4vw,40px)}
+.ask{background:var(--soft);border-radius:14px;padding:14px;margin-top:14px}
+.guest{background:var(--yels);border:2px dashed var(--yel);border-radius:16px;padding:14px 16px;margin-bottom:18px;max-width:520px;font-weight:700}
+.guest b{color:var(--green)}
+
+/* admin */
+.adm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+form.box{background:var(--soft);border-radius:18px;padding:20px;display:grid;gap:12px;align-content:start}
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;font-size:15px;padding:0;margin-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:99px;background:var(--card);font-size:14px;cursor:pointer}
+.checks input{accent-color:var(--prim);width:18px;height:18px}
+.checks label:has(input:checked){border-color:var(--prim)}
+.preview{font-weight:800;color:var(--green);min-height:1.5em}
+.list{display:grid;gap:8px;margin-top:14px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
+.li b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small{color:var(--mute)}
+.mini{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800}
+textarea.inp{min-height:120px;padding:10px;width:100%;font-family:ui-monospace,monospace;font-size:13px}
+.note{font-size:14px;color:var(--mute)}
+/* tela de boas-vindas */
+.gate{position:fixed;inset:0;z-index:20;overflow-y:auto;color:#fff;background:linear-gradient(135deg,var(--flagg) 0 56%,var(--flagr) 56% 70%,var(--flagy) 70% 100%)}
+.gate[hidden]{display:none}
+.gwrap{min-height:100%;max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(24px,4vw,56px);align-items:center}
+.gt{font-size:clamp(40px,6vw,68px);line-height:1.4;margin:.2em 0 0;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.gside p{font-size:18px;max-width:30em;margin:10px 0 0;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.gside{display:flex;justify-content:center}
+.glogo{display:block;width:min(520px,100%);height:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.35))}
+.gcard{background:var(--bg);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.22)}
+.gcard .auth{max-width:none}.gcard form.box{background:transparent;padding:0}
+.gcard .btn,.auth .big{width:100%}.big{min-height:54px;font-size:17px}.gcard .big{min-height:54px;font-size:17px;margin-top:10px}.back{background:none;border:0;padding:0;min-height:40px;color:var(--green);font-weight:800;margin-bottom:6px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-weight:800;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:2px;background:var(--line)}
+@media(max-width:820px){.gate{background:linear-gradient(172deg,var(--flagg) 0 62%,var(--flagr) 62% 74%,var(--flagy) 74% 100%)}.gwrap{grid-template-columns:minmax(0,1fr);align-items:start}.glogo{width:min(300px,78vw)}}
+
+
+
+
+
+
+
+
+.upd{font-size:13px;color:var(--mute);font-weight:700}
+.tag .link{align-self:center;margin-top:2px}
+.tag.flash{animation:flash 1.4s ease 2}
+@keyframes flash{50%{box-shadow:0 0 0 5px var(--yel);border-color:var(--yel)}}
+@media(prefers-reduced-motion:reduce){.tag.flash{animation:none;box-shadow:0 0 0 5px var(--yel)}}
+.li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.li .lt{flex:1 1 240px;min-width:0}.li .lb{display:flex;flex-wrap:wrap;gap:6px}
+.dest{position:absolute;left:10px;top:42px;background:var(--prim);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+
+.dl{color:var(--prim)}
+.linkrow{display:flex;gap:8px}.linkrow .inp{flex:1}
+.fpfoto{width:120px;height:90px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
+.auto{margin:0;font-size:14px;font-weight:700;color:var(--mute);min-height:1.2em}
+.li.fora{opacity:.7}.st{font-weight:800;color:var(--green)}.st.x{color:var(--red)}
+.priv{max-width:760px}.priv h3{font:800 19px/1.3 Nunito,system-ui,sans-serif;margin:24px 0 6px}.priv ul{padding-left:20px}.priv li{margin:6px 0}
+footer a{color:#fff;font-weight:800}
+footer{background:#0f3d22;color:#e8f2ea;font-size:14px;border-top:8px solid var(--flagy);box-shadow:inset 0 8px 0 var(--flagr)}
+footer p{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(150%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:800;transition:transform .25s;z-index:9;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:820px){.adm{grid-template-columns:minmax(0,1fr)}}
+
+@media(max-width:600px){
+.row{grid-template-columns:80px minmax(0,1fr) 90px}.two{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== visual novo (moderno) ===== */
+:root{--bg:light-dark(#f5f1e8,#17110f);--line:light-dark(#e3dccf,#3a2e29);--soft:light-dark(#fbf8f1,#1e1714)}
+nav.tabs.top{position:sticky;top:0;z-index:15;background:#062e1a;border:0;color:#fff}
+.topin{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:none}
+.brand img{width:56px;height:56px;image-rendering:auto}
+.brand span{font-family:"Alfa Slab One",Georgia,serif;font-size:20px;white-space:nowrap}.brand em{font-style:normal;color:var(--flagy)}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav.tabs.top .links a{min-height:44px;padding:0 16px;border-radius:999px;border:0;color:#cfe3d6;font-weight:900;display:flex;align-items:center}
+nav.tabs.top .links a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav.tabs.top .links a[aria-current=page]{background:var(--flagy);color:#14110f}
+.stripe{display:flex;height:7px}.stripe i{display:block}.stripe i:nth-child(1){flex:6;background:var(--flagg)}.stripe i:nth-child(2){flex:2;background:var(--flagr)}.stripe i:nth-child(3){flex:2;background:var(--flagy)}
+.hero2{background:#0a3a22;color:#fff;position:relative;overflow:hidden}
+.hero2 .diag{position:absolute;top:-140px;width:440px;height:1000px;transform:rotate(28deg)}
+.hero2 .diag.r{right:-150px;background:var(--flagr)}.hero2 .diag.y{right:-380px;background:var(--flagy)}
+.hin{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,60px) max(4vw,16px) clamp(36px,5vw,64px);display:flex;flex-wrap:wrap;align-items:center;gap:32px;position:relative}
+.htext{flex:1 1 360px;min-width:0}
+.lojas{margin:0 0 16px;display:flex;gap:8px;flex-wrap:wrap}
+.lojas span{font-weight:900;font-size:13px;padding:5px 12px;border-radius:999px}
+.hero2 h1{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1.03;margin:0;text-wrap:balance}
+.hero2 h1 span{color:var(--flagy)}
+.hero2 .sub{font-size:clamp(17px,1.6vw,20px);line-height:1.5;max-width:31em;margin:16px 0 0;color:#e3efe7}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.cta1,.cta2{min-height:52px;display:inline-flex;align-items:center;padding:0 24px;border-radius:16px;font-weight:900;font-size:17px;text-decoration:none}
+.cta1{background:var(--flagy);color:#14110f;box-shadow:0 6px 0 #b38f00}.cta1:hover{transform:translateY(1px);box-shadow:0 5px 0 #b38f00}
+.cta2{color:#fff;border:2px solid rgba(255,255,255,.45)}.cta2:hover{background:rgba(255,255,255,.08)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero2 .meter{margin:0;box-shadow:0 7px 0 #052815;border-radius:18px;padding:12px 18px}
+.hero2 .meter b{font-size:clamp(28px,3.4vw,38px)}
+.st2{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:12px 18px;display:flex;flex-direction:column}
+.st2 small{font-size:13px;font-weight:800;color:#cfe3d6}.st2 b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(28px,3.4vw,38px);line-height:1.15}
+.hselo{flex:0 1 420px;min-width:0;position:relative;margin:0 auto;display:flex;flex-direction:column;align-items:center}
+.hselo img{display:block;width:100%;max-width:420px;height:auto;filter:drop-shadow(0 16px 22px rgba(0,0,0,.4))}
+.bubble{order:-1;position:relative;align-self:flex-start;margin:0 0 18px;background:#fff;color:#14110f;border:3px solid #120c0a;border-radius:22px;padding:10px 18px;box-shadow:5px 6px 0 rgba(0,0,0,.3);transform:rotate(-4deg);font-weight:900;font-size:16px;animation:pop .5s cubic-bezier(.2,1.6,.4,1) .3s both}
+.bubble:after{content:"";position:absolute;left:62%;bottom:-17px;width:22px;height:22px;background:#fff;border-right:3px solid #120c0a;border-bottom:3px solid #120c0a;transform:skewX(25deg) rotate(45deg);border-radius:0 0 4px 0}
+.bubble b{display:block;white-space:nowrap;font-family:"Alfa Slab One",serif;font-weight:400;font-size:30px;color:var(--flagr);line-height:1}
+@media(prefers-reduced-motion:reduce){.bubble{animation:none}}
+.tools{display:grid;gap:14px;margin-bottom:26px}
+.busca{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:0 16px;min-height:56px;color:var(--mute)}
+.busca:focus-within{border-color:var(--prim)}
+.busca input{flex:1;border:0;background:transparent;color:var(--ink);font:700 17px Nunito,sans-serif;min-height:52px;outline:0}
+
+
+
+
+
+.sec{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(28px,3vw,38px);margin:8px 0 16px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.tag{border-radius:22px;border:2px solid var(--line);transition:transform .15s,box-shadow .15s}
+.tag:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.tag .img{background:#fff;object-fit:contain;padding:10px}
+.tag .btn.go,.feat .btn.go{box-shadow:0 5px 0 var(--primd)}
+@media(prefers-reduced-motion:reduce){.tag{transition:none}.tag:hover{transform:none}}
+.feat{display:flex;flex-wrap:wrap;background:var(--card);border:3px solid var(--prim);border-radius:28px;box-shadow:0 10px 0 var(--prim);overflow:hidden;margin-bottom:40px}
+.fimg{flex:1 1 320px;min-width:0;background:#fff;display:grid;place-items:center;padding:28px;position:relative;min-height:260px}
+.fimg img{width:100%;max-width:420px;height:auto;max-height:340px;object-fit:contain}
+.feat .dest{position:absolute;left:16px;top:16px}
+.feat .off{position:absolute;right:16px;top:14px;font-size:28px;padding:8px 14px;border-radius:14px}
+.fbody{flex:1 1 320px;min-width:0;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.fbody .cat{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fbody .cat .store{position:static}
+.fbody h3{margin:0;font-size:clamp(20px,2.2vw,26px);line-height:1.25;font-weight:900}
+.fprice{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.fprice s{color:var(--mute);font-size:19px;font-weight:700}
+.fprice .now{font-size:clamp(40px,5vw,56px)}.fprice small{font-weight:800;color:var(--mute)}
+.frow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.feat .save{font-size:17px;padding:6px 14px;border-radius:12px}
+.feat .acts .btn{min-height:54px;font-size:17px}
+.feat .link{align-self:flex-start}
+.cup{border-radius:22px}.cup .r{background:var(--yels)}
+footer{background:#062e1a;color:#d9e8de;border:0;box-shadow:none;padding:0}
+footer .fin{max-width:1240px;margin:0 auto;padding:32px max(4vw,16px);display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+footer .fin img{width:84px;height:84px;flex:none}footer .ftext{flex:1 1 420px;min-width:0}
+footer .ftext p{margin:4px 0;line-height:1.6}
+nav.tabs.top .brand{color:#fff}
+.toast:not(.on){visibility:hidden}
+.feat.flash{animation:flash 1.4s ease 2}
+@media(max-width:700px){.topin{gap:8px}.brand span{font-size:17px}.links{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:2px}
+nav.tabs.top .links a{padding:0 12px;font-size:15px;flex:none}
+
+.hselo{flex-basis:240px;max-width:280px}.bubble{align-self:center;font-size:15px}.bubble b{font-size:26px}}
+
+/* ===== ajustes do modelo do canvas ===== */
+.links{margin-left:0;flex:1}
+nav.tabs.top .links a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+.tacts{display:flex;gap:10px;align-items:center;flex:none}
+.tbusca{width:46px;height:46px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center}
+.tbusca:hover,.tbusca[aria-expanded=true]{background:rgba(255,255,255,.12)}
+.tcriar{min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--flagy);color:#14110f;font:900 16px Nunito,sans-serif;cursor:pointer}
+.tcriar{display:inline-flex;align-items:center;gap:8px}.tcriar:hover{filter:brightness(1.05)}.tcriar[hidden]{display:none}
+
+.busca[hidden],.chk[hidden]{display:none}
+.sechead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:8px 0 18px}
+.sechead[hidden]{display:none}.sechead .sec{margin:0}
+.ordem{display:flex;gap:12px;flex-wrap:wrap}.ordem label{display:flex;align-items:center;gap:8px;font-weight:800}
+.ordem select{font:800 15px Nunito,sans-serif;min-height:46px;border-radius:12px}
+.cupband{margin-top:40px;background:var(--flagy);color:#14110f;border-radius:28px;padding:clamp(22px,3vw,32px) clamp(20px,3vw,36px);display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
+.cbtext{flex:1 1 360px;min-width:0}.cbtext h2{margin:0;font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(26px,3vw,38px);line-height:1.08}
+.cbtext p{margin:10px 0 0;font-size:17px;font-weight:700}
+.cbcup{display:flex;background:#fff;border-radius:18px;border:3px dashed #14110f;overflow:hidden;text-decoration:none;color:#14110f}
+.cbl{padding:14px 20px;display:flex;flex-direction:column}.cbl small{font-weight:800;color:#5d5550}.cbl b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:26px;color:var(--flagr)}
+.cbc{padding:14px 20px;background:#14110f;color:var(--flagy);display:grid;place-items:center;font-family:"Alfa Slab One",serif;font-size:22px}
+.cbbtn{background:#14110f;color:var(--flagy);text-decoration:none;font-weight:900;font-size:18px;padding:16px 26px;border-radius:16px}
+@media(max-width:700px){.tacts{margin-left:auto;gap:6px}.tcriar{padding:0 14px;font-size:14px;min-height:42px}.tbusca{width:42px;height:42px}.links{order:3;flex:1 1 100%}
+.brand span{font-size:15px}.brand img{width:46px;height:46px}.topin{column-gap:10px}.ordem{width:100%;display:grid;grid-template-columns:1fr 1fr}.ordem label{flex-direction:column;align-items:stretch;gap:4px;min-width:0}.ordem select{flex:1;min-width:0;width:100%}}
+
+/* cards limpos (modelo do canvas) */
+.c2 .cimg{position:relative;background:#fff;padding:16px;display:grid;place-items:center;height:170px}
+.c2 .cimg img{max-width:100%;max-height:150px;object-fit:contain}
+.c2 .off{position:absolute;right:10px;top:10px;left:auto;font-size:18px;padding:4px 10px;border-radius:10px;transform:none}
+.c2 .body{gap:6px}.c2 .cat{font-size:13px;font-weight:800;color:var(--mute)}
+.c2 h3{margin:0;font-size:16px;line-height:1.3;font-weight:900;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c2 .was2{color:var(--mute);font-weight:700;font-size:14px}
+.c2 .now{font-size:28px;line-height:1}
+.cup2{font-size:13px;font-weight:800;background:var(--yels);border:2px dashed #14110f;border-radius:10px;padding:4px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.c2 .btn.go{margin-top:auto;min-height:50px;width:100%;justify-content:center;flex:none}
+.clinks{display:flex;justify-content:space-between;gap:8px}.clinks .link{font-size:14px;padding:8px 0}
+.clinks [aria-pressed=true]{color:var(--prim)}
+.vaga{border:3px dashed #cfc5b6;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--mute);font-weight:900;min-height:360px}
+.vaga img{opacity:.35;filter:grayscale(1)}.vaga small{display:block;font-weight:700;font-size:14px}
+
+
+
+.hero2 .diag{width:250px}
+.hero2 .diag.g{right:330px;background:var(--flagg)}.hero2 .diag.r{right:80px}.hero2 .diag.y{right:-170px}
+/* celular igual ao computador */
+@media(max-width:700px){
+.hero2 .diag{display:none}
+.hero2{background:linear-gradient(162deg,#0a3a22 0 60%,var(--flagg) 60% 73.3%,var(--flagr) 73.3% 86.6%,var(--flagy) 86.6%)}
+.hselo{position:relative;z-index:1}
+.ctas{flex-wrap:nowrap;gap:10px}.ctas a{flex:1 1 0;justify-content:center;padding:0 10px;font-size:15px;white-space:nowrap}
+.stats>*{flex:1 1 0}
+.grid{grid-template-columns:1fr 1fr;gap:12px}
+.c2 .cimg{height:120px;padding:10px}.c2 .cimg img{max-height:105px}
+.c2 .off{font-size:14px;padding:3px 7px;right:6px;top:6px}
+.c2 .body{padding:10px 10px 12px}.c2 h3{font-size:14px}.c2 .now{font-size:21px}.c2 .cat{font-size:12px}
+.c2 .btn.go{min-height:44px;font-size:15px;padding:0 8px}.clinks .link{font-size:12.5px}
+.vaga{min-height:300px;padding:12px}.vaga img{width:48px;height:48px}
+.cupband{flex-direction:row;align-items:center}
+}
+
+/* celular organizado */
+@media(max-width:700px){
+.topin{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:6px;padding-top:8px;padding-bottom:6px}
+.topin .links{grid-column:1/-1;display:flex;justify-content:flex-start;overflow-x:auto;margin-left:0}
+nav.tabs.top .links a{padding:0 12px;min-height:40px;justify-content:center}
+.tacts{margin-left:0}
+.hin{gap:22px;padding-top:24px;padding-bottom:28px}
+.hero2 h1{font-size:40px}.hero2 .sub{font-size:16px;margin-top:12px}
+.ctas{margin-top:20px}.stats{margin-top:16px;gap:10px}
+.stats>*{display:flex;flex-direction:column;justify-content:center;min-height:92px}
+.hero2 .meter small,.st2 small{font-size:12px}
+.hero2 .meter b,.st2 b{font-size:26px}
+.hselo{max-width:300px;flex-basis:auto}
+.feat .acts{display:grid;grid-template-columns:1fr;gap:10px}
+.feat .acts .btn{width:100%;justify-content:center}
+.feat .link{align-self:center}
+.fbody{gap:8px}.fprice .now{font-size:40px}
+.vaga{min-height:0;padding:16px 10px}
+footer .fin{flex-direction:column;text-align:center;gap:12px}
+footer .fin img{width:72px;height:72px}footer .ftext{flex:none}
+.cupband{gap:16px}.cbbtn,.cbcup{width:100%;justify-content:center;text-align:center}
+}
+
+main .view.on{min-height:calc(100vh - 80px);min-height:calc(100svh - 80px)}
+@media(max-width:700px){main .view.on{min-height:calc(100svh - 120px)}}
+
+.ordem{align-items:flex-end}.ordem .ccup{min-height:46px;font-weight:800;white-space:nowrap}
+@media(max-width:700px){.ordem{grid-template-columns:1fr 1fr;row-gap:10px}.ordem .ccup{align-self:end;flex-direction:row;align-items:center}}
+
+.inp.codigo{font:900 28px Nunito,sans-serif;letter-spacing:.45em;text-align:center;padding-left:.45em}
+.protocod{margin:12px 0 0;background:var(--yels);border:2px dashed #b38f00;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.protocod code{font:900 18px ui-monospace,monospace;letter-spacing:.15em;background:#fff;color:#14110f;padding:1px 8px;border-radius:6px}
+#fv .btn,#fr .btn{width:100%;justify-content:center}
+.hero2[hidden]{display:none}
+
+/* nomes dos produtos em fonte normal e nítida */
+.fbody h3,.c2 h3,.tag h3{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:700;letter-spacing:0;text-wrap:pretty;color:var(--ink);-webkit-font-smoothing:antialiased;font-synthesis:none}
+.fbody h3{font-size:clamp(19px,2vw,23px);line-height:1.35}
+.c2 h3{font-size:15px;line-height:1.35}
+@media(max-width:700px){.c2 h3{font-size:14.5px}.fbody h3{font-size:19px}}
+
+/* acessibilidade */
+:focus-visible{outline:3px solid var(--flagy);outline-offset:2px;border-radius:6px}
+main :focus-visible,footer :focus-visible,.gate :focus-visible{outline-color:var(--prim)}
+a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section class="gate" id="gate" hidden aria-label="Bem-vindo ao Gauchinho da Promo">
+  <div class="gwrap">
+    <div class="gside">
+      <img class="glogo" src="logo-gauchinho.webp" alt="Gauchinho da Promo" loading="lazy" decoding="async" width="636" height="640">
+    </div>
+    <div class="gcard">
+      <div id="gateBox"></div>
+    </div>
+  </div>
+</section>
+<nav class="tabs top" aria-label="Seções">
+  <div class="topin">
+    <a class="brand" href="#ofertas" aria-label="Gauchinho da Promo, início"><img src="logo-mini.webp" srcset="logo-mini.webp 168w, logo-gauchinho.webp 640w" sizes="56px" alt="" width="56" height="56" decoding="async"></a>
+    <div class="links">
+      <a href="#ofertas" data-v="ofertas">Ofertas</a>
+      <a href="#cupons" data-v="cupons">Cupons</a>
+      <a href="#conta" data-v="conta"><span id="contaTab">Meu Perfil</span><span class="n" id="ecoCount" hidden></span></a>
+      <a href="#painel" data-v="painel">Painel</a>
+    </div>
+    <div class="tacts">
+      <button type="button" class="tbusca" id="btnBusca" aria-label="Buscar ofertas" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button type="button" class="tcriar" id="btnCriar" data-open="criar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Criar conta</button>
+    </div>
+  </div>
+  <div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+</nav>
+
+<header class="hero2">
+  <div class="diag g" aria-hidden="true"></div><div class="diag r" aria-hidden="true"></div><div class="diag y" aria-hidden="true"></div>
+  <div class="hin">
+    <div class="htext">
+      <p class="lojas"><span class="s-ml">Mercado Livre</span><span class="s-amz">Amazon</span><span class="s-sh">Shopee</span></p>
+      <h1>Só promoção <span>boa</span> aqui, tchê!</h1>
+      <p class="sub">Aqui você encontra as melhores ofertas do Mercado Livre, da Amazon e da Shopee com os cupons certos já aplicados no preço para você!</p>
+      <div class="ctas"><a class="cta1" href="#ofertas" data-go="ofertas">Ver ofertas de hoje</a><a class="cta2" href="#cupons" data-go="cupons">Pegar cupons</a></div>
+      <div class="stats">
+        <div class="meter"><small>Economia nas ofertas de hoje</small><b id="heroTotal">R$ 0,00</b></div>
+        <div class="st2"><small>Ofertas no ar</small><b id="heroCount">0</b></div>
+      </div>
+    </div>
+    <div class="hselo">
+      <img src="logo-gauchinho.webp" fetchpriority="high" decoding="async" alt="Gauchinho da Promo" width="636" height="640">
+      <p class="bubble" aria-hidden="true"><b>Mas BAH!!</b>Economizei muito aqui!!</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="view band" id="v-ofertas"><div class="wrap">
+    <div class="tools">
+      <label class="busca" id="buscaBox" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar produto ou Nº da oferta" aria-label="Buscar produto ou número da oferta"></label>
+    </div>
+    <div id="destaqueBox"></div>
+    <div class="sechead" id="secHead">
+      <h2 class="sec" id="ofTitulo">Ofertas de hoje</h2>
+      <div class="ordem">
+        <label>Categoria <select class="inp" id="fcat"></select></label>
+        <label>Loja <select class="inp" id="floja"><option value="all">Todas</option><option value="ml">Mercado Livre</option><option value="amz">Amazon</option><option value="sh">Shopee</option></select></label>
+        <label>Ordenar <select class="inp" id="sort">
+            <option value="new">Mais recentes</option>
+            <option value="pct">Maior desconto (%)</option>
+            <option value="save">Maior economia (R$)</option>
+            <option value="low">Menor preço</option>
+          </select></label>
+        <label class="chk ccup"><input type="checkbox" id="soCupom"> Só com cupom</label>
+      </div>
+    </div>
+    <div id="cupBanner"></div>
+    <div class="grid" id="grid"></div>
+    <div id="maisBox"></div>
+    <p class="note" style="margin-top:18px">O cupom mostrado é o que dá mais desconto naquele item. Confira preço e regras na loja antes de finalizar. Os links são de afiliado: posso receber comissão pelas compras, sem custo extra pra ti. Como um Associado Amazon, ganho com compras qualificadas.</p>
+    <div class="cupband" id="cupBand"></div>
+  </div></section>
+
+  <section class="view band" id="v-cupons"><div class="wrap">
+    <h2 class="h2">Cupons do Gauchinho</h2>
+    <p class="note" style="margin:0 0 20px">Copie o código e cole no carrinho da loja. Os cupons já aparecem aplicados nas ofertas em que valem.</p>
+    <div class="cups" id="cups"></div>
+  </div></section>
+
+  <section class="view band" id="v-conta"><div class="wrap">
+    <div id="guestEco"></div>
+    <div id="conta"></div>
+    <p class="note" style="margin-top:24px">Protótipo: as contas ficam guardadas só neste navegador. No site publicado, o cadastro e o login vão para um serviço de login seguro.</p>
+  </div></section>
+
+  <section class="view band" id="v-privacidade"><div class="wrap priv">
+    <div id="privBack"></div>
+    <h2 class="h2">Política de privacidade</h2>
+    <p class="note">Última atualização: 25 de novembro de 2026.</p>
+    <p>O Gauchinho da Promo é um site de divulgação de ofertas do Mercado Livre, da Amazon e da Shopee. Esta página explica quais dados pessoais o site guarda, para que eles servem e como você pode pedir para corrigir ou apagar seus dados, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
+    <h3>Quais dados guardamos</h3>
+    <ul><li><b>Dados da conta:</b> nome da conta, e-mail, senha (guardada de forma protegida, nunca em texto aberto) e foto de perfil, se você enviar uma.</li>
+    <li><b>Suas compras marcadas:</b> quando você toca em "Comprei", guardamos o produto, o valor pago e quanto você economizou, para mostrar no seu perfil.</li>
+    <li><b>Dados do navegador:</b> o site guarda no seu aparelho a sua sessão, para você continuar logado.</li></ul>
+    <p>Quem entra como convidado não precisa informar nenhum dado pessoal.</p>
+    <h3>Para que usamos</h3>
+    <p>Usamos os dados só para criar e manter a sua conta, mostrar a sua economia e permitir que você entre de novo. Não vendemos nem alugamos seus dados para ninguém.</p>
+    <h3>Links de afiliado e lojas</h3>
+    <p>Os botões "Ver oferta" levam para o Mercado Livre, a Amazon ou a Shopee com um link de afiliado. Ao abrir a loja, você passa a seguir as regras de privacidade dela, que pode usar cookies para registrar que a compra veio daqui. Não recebemos seus dados de compra das lojas, só o valor da comissão.</p>
+    <h3>Quem mais tem acesso</h3>
+    <p>Os dados ficam guardados nos serviços de hospedagem e de login que mantêm o site funcionando, que só podem usá-los para isso.</p>
+    <h3>Seus direitos</h3>
+    <p>Você pode ver e corrigir seus dados em "Meu Perfil" e apagar a conta a qualquer momento pelo botão "Excluir conta", que apaga também a economia guardada. Para qualquer outro pedido sobre seus dados, fale com a gente<span id="privContato"></span>.</p>
+    <h3>Mudanças nesta política</h3>
+    <p>Se esta política mudar, a data no topo da página será atualizada.</p>
+  </div></section>
+
+  <section class="view band" id="v-painel"><div class="wrap">
+    <h2 class="h2">Painel do Gauchinho</h2>
+    <p class="note" style="margin:0 0 20px">Cadastre as ofertas e cupons à mão. O site escolhe sozinho o melhor cupom para cada oferta, de acordo com a loja, a categoria e a compra mínima.</p>
+    <div id="autoInfo"></div>
+    <div class="adm">
+      <div>
+        <form class="box" id="fp">
+          <h3 style="font-size:22px" id="fpTitle">Nova oferta</h3>
+          <label>Nome do produto<input class="inp" name="nome" required maxlength="120"></label>
+          <label>Link de afiliado<span class="linkrow"><input class="inp" name="link" type="url" required placeholder="Cole aqui o link da oferta"><button class="mini" type="button" id="fpAutoBtn">Preencher pelo link</button></span></label>
+          <img id="fpFoto" class="fpfoto" alt="Foto encontrada" hidden>
+          <div class="two">
+            <label>Loja<select class="inp" name="loja"></select></label>
+            <label>Categoria<select class="inp" name="cat"></select></label>
+          </div>
+          <div class="two">
+            <label>Preço original (R$)<input class="inp" name="de" inputmode="decimal" required placeholder="349,90"></label>
+            <label>Preço com desconto (R$)<input class="inp" name="por" inputmode="decimal" required placeholder="199,90"></label>
+          </div>
+          <div class="two">
+            <label>Observação (opcional)<input class="inp" name="obs" maxlength="80" placeholder="Preço no Pix"></label>
+            <label>Oferta válida até (opcional)<input class="inp" name="ate" type="date"></label>
+          </div>
+          <label>Foto<input class="inp" name="foto" type="file" accept="image/*" style="padding-top:8px"></label>
+          <p class="auto" id="fpAuto" aria-live="polite"></p>
+          <div class="preview" id="fpPrev" aria-live="polite"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn go" type="submit" id="fpBtn">Adicionar oferta</button>
+            <button class="btn ghost" type="button" id="fpCancel" hidden>Cancelar</button>
+          </div>
+        </form>
+        <div class="list" id="lp"></div>
+      </div>
+      <div>
+        <form class="box" id="fc">
+          <h3 style="font-size:22px" id="fcTitle">Novo cupom</h3>
+          <div class="two">
+            <label>Código<input class="inp" name="codigo" required maxlength="40" style="text-transform:uppercase"></label>
+            <label>Loja<select class="inp" name="loja"></select></label>
+          </div>
+          <div class="two">
+            <label>Tipo de desconto<select class="inp" name="tipo"><option value="pct">Porcentagem (%)</option><option value="valor">Valor fixo (R$)</option></select></label>
+            <label><span id="valLbl">Desconto (%)</span><input class="inp" name="valor" inputmode="decimal" required placeholder="10"></label>
+          </div>
+          <div class="two">
+            <label>Compra mínima (R$)<input class="inp" name="minimo" inputmode="decimal" placeholder="Sem mínimo"></label>
+            <label>Desconto máximo (R$)<input class="inp" name="teto" inputmode="decimal" placeholder="Sem limite"></label>
+          </div>
+          <fieldset><legend>Vale para as categorias</legend><div class="checks" id="fcCats"></div>
+            <p class="note" style="margin:4px 0 0">Nenhuma marcada: vale para a loja toda.</p></fieldset>
+          <div class="two">
+            <label>Válido até<input class="inp" name="validade" type="date"></label>
+            <label>Descrição (opcional)<input class="inp" name="desc" maxlength="120" placeholder="Gerada pelas regras"></label>
+          </div>
+          <div class="preview" id="fcPrev" aria-live="polite"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn go" type="submit" id="fcBtn">Adicionar cupom</button>
+            <button class="btn ghost" type="button" id="fcCancel" hidden>Cancelar</button>
+          </div>
+        </form>
+        <div class="list" id="lc"></div>
+        <form class="box" id="fs" style="margin-top:22px">
+          <h3 style="font-size:22px">Dados do site</h3>
+          <p class="note" style="margin:0">Aparecem no rodapé e na política de privacidade. Escreva só o nome do perfil, sem o @.</p>
+          <div class="two">
+            <label>Instagram<input class="inp" name="insta" maxlength="40" placeholder="gauchinhodapromo" autocapitalize="off"></label>
+            <label>TikTok<input class="inp" name="tiktok" maxlength="40" placeholder="gauchinhodapromo" autocapitalize="off"></label>
+          </div>
+          <label>E-mail de contato<input class="inp" name="email" type="email" maxlength="80" placeholder="contato@..."></label>
+          <button class="btn go" type="submit">Salvar dados do site</button>
+        </form>
+        <details style="margin-top:22px">
+          <summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center">Backup dos dados</summary>
+          <p class="note">Copie para guardar, ou cole um backup e importe.</p>
+          <textarea class="inp" id="bk" aria-label="Dados em JSON"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button class="mini" type="button" id="bkCopy">Copiar dados</button>
+            <button class="mini" type="button" id="bkLoad">Importar</button>
+            <button class="mini" type="button" id="bkReset">Restaurar dados iniciais</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div><div class="fin"><img src="logo-mini.webp" srcset="logo-mini.webp 168w, logo-gauchinho.webp 640w" sizes="84px" alt="" width="84" height="84"><div class="ftext">
+  <p id="redes"></p>
+  <p>Este site contém links de afiliado. Posso receber comissão pelas compras feitas pelos links, sem custo extra pra ti. Como um Associado Amazon, ganho com compras qualificadas. Preços, cupons e disponibilidade podem mudar a qualquer momento na loja.</p>
+  <p><a href="#privacidade">Política de privacidade</a></p>
+</div></div></div></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const STORES={ml:{n:'Mercado Livre',c:'#ffe600',t:'#2d3277',bar:'#e6c800'},amz:{n:'Amazon',c:'#232f3e',t:'#ff9900',bar:'#ff9900'},sh:{n:'Shopee',c:'#ee4d2d',t:'#ffffff',bar:'#ee4d2d'}};
+const CATS={roupa:'Roupas e calçados',eletronicos:'Eletrônicos',mercado:'Mercado',farmacia:'Farmácia',academia:'Academia',perfumes:'Perfumes',casa:'Casa',outros:'Outros'};
+const SAMPLE={
+ produtos:[
+  {id:'r2',loja:'amz',cat:'eletronicos',nome:'Notebook Samsung Galaxy Book4 Intel Core i5-1335U, 8 GB, 512 GB SSD, 15,6" Full HD',link:'https://link.amazon/B0cKfEslu',de:5799,por:3459.9,obs:'',foto:'amazon-galaxy-book4.webp',t:19,n:1,atualizado:1795579000000},
+  {id:'a1',loja:'amz',cat:'eletronicos',nome:"Samsung Smart TV 70\" Crystal UHD 4K U8000H 2027, Vision AI Companion, Modo Futebol",link:'https://amzn.to/49mYBMV',de:5199,por:3799,obs:'',foto:'img-a1.webp',t:20,n:2,atualizado:1795662300000},
+  {id:'a2',loja:'amz',cat:'eletronicos',nome:"Philips Smart TV Ambilight THE ONE 65\" 4K 144 Hz, Titan OS, Dolby Vision e Atmos",link:'https://amzn.to/4jjWI8z',de:4899,por:3898.98,obs:'',foto:'img-a2.webp',t:21,n:3,atualizado:1795662300000},
+  {id:'a3',loja:'amz',cat:'eletronicos',nome:'Apple iPhone 17 de 256 GB, cor Sálvia',link:'https://link.amazon/B09RNzrZJ',de:7999,por:5273.1,obs:'',foto:'img-a3.webp',t:22,n:4,atualizado:1795662300000},
+  {id:'a4',loja:'amz',cat:'academia',nome:'Whey Protein em Pó Adaptogen Science, Chocolate Rico, 912 g',link:'https://link.amazon/B0a7dcS5R',de:425.39,por:186.2,obs:'',foto:'img-a4.webp',t:23,n:5,atualizado:1795662300000},
+  {id:'a5',loja:'amz',cat:'eletronicos',nome:'Echo Dot com Alexa, som vibrante e potente, Wi-Fi e Bluetooth, cor Azul',link:'https://link.amazon/B078qpIiB',de:649,por:289,obs:'',foto:'img-a5.webp',t:24,n:6,atualizado:1795662300000},
+  {id:'a6',loja:'amz',cat:'eletronicos',nome:"Amazon Kindle 16 GB (modelo mais recente), tela de 6\", cor Grafite",link:'https://link.amazon/B0bebxXsm',de:899,por:709,obs:'',foto:'img-a6.webp',t:25,n:7,atualizado:1795662300000},
+  {id:'a7',loja:'amz',cat:'eletronicos',nome:'Controle sem fio PlayStation DualSense, cor Branco',link:'https://link.amazon/B07RwJKcf',de:499.9,por:387.03,obs:'',foto:'img-a7.webp',t:26,n:8,atualizado:1795662300000},
+  {id:'a8',loja:'amz',cat:'eletronicos',nome:'EA Sports FC 27 para PlayStation 5',link:'https://link.amazon/B0cnC7NUp',de:379.9,por:274.54,obs:'',foto:'img-a8.webp',t:27,n:9,atualizado:1795662300000},
+  {id:'a9',loja:'amz',cat:'eletronicos',nome:'Base de carregamento do DualSense para PlayStation 5',link:'https://link.amazon/B03WL1Z2t',de:249.9,por:165.9,obs:'',foto:'img-a9.webp',t:28,n:10,atualizado:1795662300000},
+  {id:'a10',loja:'amz',cat:'academia',nome:'DR. Peanut Pasta de Amendoim Bueníssimo 600 g, com Whey Protein',link:'https://link.amazon/B0eBWdQAu',de:47.99,por:37.11,obs:'',foto:'img-a10.webp',t:29,n:11,atualizado:1795662300000},
+  {id:'a11',loja:'amz',cat:'casa',nome:'Jogo de Panelas Tramontina Grano em Aço Inox com Corpo Triplo, 4 peças',link:'https://link.amazon/B09E3Xts6',de:1796.74,por:1004,obs:'',foto:'img-a11.webp',t:30,n:12,atualizado:1795662300000},
+  {id:'a12',loja:'amz',cat:'casa',nome:'Jogo de Panelas Brinox Ceramic Life Smart Plus Vanilla, 8 peças',link:'https://link.amazon/B0eUxHUOh',de:799.9,por:449.99,obs:'',foto:'img-a12.webp',t:31,n:13,atualizado:1795662300000},
+  {id:'a13',loja:'amz',cat:'farmacia',nome:'Protetor Solar Facial Neutrogena Sun Fresh FPS 70, sem cor, 2 unidades de 40 g',link:'https://link.amazon/B0flnVqws',de:99.89,por:75.95,obs:'',foto:'img-a13.webp',t:32,n:14,atualizado:1795662300000},
+  {id:'m1',loja:'ml',cat:'casa',nome:'Ar-condicionado 12000 BTUs Inverter TCL Breezein, Frio, 220 V, Branco',link:'https://meli.la/2kZtKun',de:2633,por:1859,obs:'Preço no Pix',foto:'img-m1.webp',t:33,n:15,atualizado:1795662300000},
+  {id:'m2',loja:'ml',cat:'casa',nome:'Frigobar Midea 45 L Inverter com Porta Prata, Bivolt',link:'https://meli.la/14K36fg',de:925.97,por:665.56,obs:'',foto:'img-m2.webp',t:34,n:16,atualizado:1795662300000},
+  {id:'m3',loja:'ml',cat:'casa',nome:'Caixa Térmica SUV Marrom 20 L Termolar',link:'https://meli.la/2ab9135',de:175.9,por:134.9,obs:'',foto:'img-m3.webp',t:35,n:17,atualizado:1795662300000},
+  {id:'m4',loja:'ml',cat:'casa',nome:'Caixa Térmica Cooler 45 Latas, 30 L, com Alça, Unitermi Preto',link:'https://meli.la/2KFRjwc',de:189,por:101.21,obs:'Preço no Pix',foto:'img-m4.webp',t:36,n:18,atualizado:1795662300000},
+  {id:'m5',loja:'ml',cat:'eletronicos',nome:"Alto-falante portátil JBL PartyBox 320 com Bluetooth, à prova d'água, branco (recondicionado)",link:'https://meli.la/1YsqF8f',de:4450,por:4450,obs:'Recondicionado',foto:'img-m5.webp',t:37,n:19,atualizado:1795662300000},
+  {id:'m6',loja:'ml',cat:'eletronicos',nome:'Caixa de Som JBL PartyBox Encore 2 Preta com 2 Microfones',link:'https://meli.la/1AmrK8C',de:2111,por:1911,obs:'Preço no Pix',foto:'img-m6.webp',t:38,n:20,atualizado:1795662300000},
+  {id:'m7',loja:'ml',cat:'perfumes',nome:'Perfume Masculino Azzaro The Most Wanted Intense, Eau de Parfum, 100 ml',link:'https://meli.la/2pdSFKD',de:909,por:455.05,obs:'Preço no Pix',foto:'img-m7.webp',t:39,n:21,atualizado:1795662300000},
+  {id:'m8',loja:'ml',cat:'casa',nome:'Garrafa Térmica 800 ml Inox com Bico Duplo, Canudo e Alça, Azul',link:'https://meli.la/21dAnps',de:99.99,por:44.99,obs:'',foto:'img-m8.webp',t:40,n:22,atualizado:1795662300000},
+  {id:'m9',loja:'ml',cat:'perfumes',nome:'Armani Beauty Acqua di Giò Profondo Parfum Masculino, 200 ml',link:'https://meli.la/32msyhW',de:1339,por:719.99,obs:'Preço no Pix',foto:'img-m9.webp',t:41,n:23,atualizado:1795662300000},
+  {id:'m10',loja:'ml',cat:'roupa',nome:'Tênis Mizuno Masculino Beta 2, Couro, para Corrida',link:'https://meli.la/2HoR1uM',de:599.9,por:149.9,obs:'',destaque:true,foto:'img-m10.webp',t:42,n:24,atualizado:1795662300000}],
+ cupons:[]};
+
+const KEY='gauchinho-dados-v4',ECO='gauchinho-economia-v1',CONTAS='gauchinho-contas-v1',SES='gauchinho-sessao-v1';
+const load=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Não foi possível salvar neste navegador')}};
+let D=load(KEY,structuredClone(SAMPLE));
+if(!load('gauchinho-limpeza-v1',false)){D.produtos=D.produtos.filter(p=>!p.exemplo&&p.id!=='r1');D.cupons=D.cupons.filter(c=>!c.exemplo);save(KEY,D);save('gauchinho-limpeza-v1',true)}
+D.config=D.config||{};
+if(!load('gauchinho-seed-v4',false)){const mp=new Map(D.produtos.map(p=>[p.id,p]));SAMPLE.produtos.forEach(p=>{const e=mp.get(p.id);if(!e)D.produtos.push(structuredClone(p));else{if(/^img-/.test(p.foto))e.foto=p.foto;if(['a4','a10','m7','m9'].includes(p.id))e.cat=p.cat}});save(KEY,D);save('gauchinho-seed-v4',true)}
+{let mx=Math.max(0,...D.produtos.map(p=>+p.n||0));[...D.produtos].sort((a,b)=>a.t-b.t).forEach(p=>{if(!p.n)p.n=++mx;if(!p.atualizado)p.atualizado=p.t>1e12?p.t:Date.now()});save(KEY,D)}
+let C=load(CONTAS,{}),user=load(SES,null);if(user&&!C[user])user=null;
+const ecoKey=()=>ECO+(user?':'+user:'');
+let E=user?load(ecoKey(),{}):{};try{localStorage.removeItem(ECO)}catch(e){}
+let filtro='all',cupF=null,editP=null,editC=null,fotoTmp=null;
+let mostrar=24,pagSig='',focoN=0;
+const CLQ='gauchinho-cliques-v1';let K=load(CLQ,{});
+let authMode='criar',contaFoto=null,editing=false,delAsk=false;
+/* Código de verificação por e-mail.
+   PROTÓTIPO: o código é gerado aqui e mostrado na tela (não manda e-mail).
+   NO LANÇAMENTO (Supabase): criar conta = supabase.auth.signUp({email,password,options:{data:{nome}}})
+   com o modelo de e-mail usando {{ .Token }}; confirmar = supabase.auth.verifyOtp({email,token,type:'email'}).
+   Esqueci a senha = supabase.auth.resetPasswordForEmail(email) + verifyOtp({email,token,type:'recovery'})
+   + supabase.auth.updateUser({password}). */
+const PROTOTIPO=true,COD_MIN=10,COD_ESPERA=60,COD_TENT=5;
+let verif=null,recup=false,verifTimer=null;
+function novoCodigo(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1000000).padStart(6,'0')}
+function enviarCodigo(){verif.codigo=novoCodigo();verif.exp=Date.now()+COD_MIN*60000;verif.envio=Date.now();verif.tent=0}
+function iniciarVerif(modo,email,dados){verif={modo,email,dados};enviarCodigo();recup=false;renderConta();tickVerif();
+  setTimeout(()=>{const i=document.querySelector('#fv [name=codigo]');if(i)i.focus()},60)}
+function tickVerif(){clearInterval(verifTimer);verifTimer=setInterval(()=>{const b=document.querySelector('[data-reenviar]');if(!verif||!b){clearInterval(verifTimer);return}
+  const f=Math.max(0,COD_ESPERA-Math.floor((Date.now()-verif.envio)/1000));b.disabled=f>0;b.textContent=f>0?`Reenviar código em ${f}s`:'Reenviar código'},500)}
+function mascEmail(e){const [a,d]=e.split('@');return (a.length<=2?a[0]+'*':a.slice(0,2)+'*'.repeat(Math.min(6,a.length-2)))+'@'+d}
+const GUEST='gauchinho-convidado-v1';let gateOn=false,gateStep='escolha',privBack=null;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=s=>{s=String(s??'').trim().replace(/[^\d,.-]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?n:NaN};
+const r2=n=>Math.round(n*100)/100;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
+const persist=()=>{save(KEY,D);render()};
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v.n||v)}</option>`).join('');
+const decStr=n=>n?String(n).replace('.',','):'';
+
+/* regras dos cupons */
+function vencido(c){return !!c.validade&&new Date(c.validade+'T23:59:59')<new Date()}
+function descCupom(c,preco){let d=c.tipo==='valor'?+c.valor:preco*(+c.valor)/100;if(c.teto>0)d=Math.min(d,c.teto);return r2(Math.max(0,Math.min(d,preco)))}
+function vale(c,p){return !(c.exemplo&&!p.exemplo)&&!vencido(c)&&c.loja===p.loja&&(!c.cats?.length||c.cats.includes(p.cat))&&p.por>=(+c.minimo||0)}
+/* Amazon: sem preço nem desconto até a API da Amazon ser liberada (regra do programa de afiliados). Mudar para false quando o preço vier da API. */
+const AMZ_SEM_PRECO=true;
+const semPreco=p=>AMZ_SEM_PRECO&&p&&p.loja==='amz';
+function calc(p){if(semPreco(p))return {m:null,fin:+p.por||0,eco:0,pct:0};let m=null;for(const c of D.cupons){if(!vale(c,p))continue;const d=descCupom(c,p.por);if(d>0&&(!m||d>m.d))m={c,d}}
+  const fin=r2(p.por-(m?m.d:0));return {m,fin,eco:r2(p.de-fin),pct:p.de>0?Math.round((1-fin/p.de)*100):0}}
+const valTxt=c=>c.tipo==='valor'?`${brl(c.valor)} OFF`:`${String(c.valor).replace('.',',')}% OFF`;
+function regras(c){const r=[c.cats?.length?'Só em '+c.cats.map(k=>CATS[k]||k).join(', '):'Toda a loja'];
+  r.push(c.minimo>0?'Acima de '+brl(c.minimo):'Sem mínimo');if(c.tipo==='pct'&&c.teto>0)r.push('Até '+brl(c.teto)+' de desconto');return r}
+const descTxt=c=>c.desc||`${valTxt(c)} ${c.cats?.length?'em '+c.cats.map(k=>CATS[k]||k).join(', '):'em toda a loja'}`;
+function noAr(p){return !p.acabou&&!(p.ate&&new Date(p.ate+'T23:59:59')<new Date())}
+function quando(ts){if(!ts)return '';const d=new Date(ts),h=new Date(),hm=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const dia=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),df=Math.round((dia(h)-dia(d))/864e5);
+  return df<=0?`hoje às ${hm}`:df===1?`ontem às ${hm}`:`em ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}`}
+const dmy=v=>{const [y,m,d]=v.split('-');return `${d}/${m}`};
+const linkOferta=p=>location.href.split('#')[0]+'#oferta-'+p.n;
+function fmtData(v){if(!v)return 'Sem validade';const [y,m,d]=v.split('-');return `Válido até ${d}/${m}/${y}`}
+
+function ph(p){
+  const s=STORES[p.loja]||STORES.ml;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${s.c}"/><circle cx="330" cy="40" r="120" fill="#fff" opacity=".12"/><g transform="translate(150 80)" fill="none" stroke="${s.t}" stroke-width="10" stroke-linejoin="round"><path d="M10 40h80l-8 100H18z"/><path d="M30 40c0-30 40-30 40 0"/></g></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function safeUrl(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:'#'}catch(e){return '#'}}
+function safeImg(u){return /^data:image\//.test(u||'')||/^https:\/\//.test(u||'')||/^[\w-]+\.(webp|png|jpe?g)$/.test(u||'')?u:''}
+
+/* ofertas */
+function cardHTML(p,k,semId){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return `<article class="tag c2"${semId?'':` id="oferta-${+p.n}"`}>
+    <div class="cimg"><img alt="" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" loading="lazy" referrerpolicy="no-referrer">${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}</div>
+    <div class="body"><span class="cat">Nº ${+p.n} · ${esc(s.n)}</span><h3 title="${esc(p.nome)}">${esc(p.nome)}</h3>
+      ${semPreco(p)?`<span class="nopreco">Confira o preço na Amazon</span>`:`${p.de>k.fin?`<s class="was2">${brl(p.de)}</s>`:''}
+      <span class="now">${brl(k.fin)}</span>`}
+      ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}
+      <a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta</a>
+      <div class="clinks">${semPreco(p)?'<span></span>':`<button class="link" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}<button class="link" type="button" data-share="${esc(p.id)}">Compartilhar</button></div>
+    </div></article>`}
+function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return `<article class="feat" id="oferta-${+p.n}">
+  <div class="fimg"><img alt="" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" referrerpolicy="no-referrer"><span class="dest">Destaque do Gauchinho</span>${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}</div>
+  <div class="fbody"><span class="cat"><span class="store s-${esc(p.loja)}">${esc(s.n)}</span> Nº ${+p.n} · ${esc(CATS[p.cat]||'Outros')}</span>
+    <h3>${esc(p.nome)}</h3>
+    ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m?'<small>com cupom</small>':''}</div>`}
+    ${p.obs?`<span class="obs">${esc(p.obs)}</span>`:''}
+    ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}
+    <div class="frow">${k.eco>0?`<span class="save">Economize ${brl(k.eco)}</span>`:''}${semPreco(p)?'':`<span class="upd">Preço conferido ${quando(p.atualizado)}${p.ate?` · válida até ${dmy(p.ate)}`:''}</span>`}</div>
+    <div class="acts"><a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta ${({ml:'no',amz:'na',sh:'na'})[p.loja]||'na'} ${esc(s.n)}</a>
+    ${semPreco(p)?'':`<button class="btn ghost" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}</div>
+    <button class="link" type="button" data-share="${esc(p.id)}">Compartilhar oferta</button>
+  </div></article>`}
+function renderCupBand(){const A=D.cupons.filter(c=>!vencido(c)),c=A[0];
+  $('cupBand').innerHTML=`<div class="cbtext"><h2>Cupom aplicado no preço, sem caçar código</h2><p>O Gauchinho confere loja, categoria e valor mínimo e já mostra o preço final com o melhor cupom.</p></div>`+(c?`<a class="cbcup" href="#cupons" data-go="cupons"><span class="cbl"><small>${esc(STORES[c.loja]?.n||'')}</small><b>${esc(valTxt(c))}</b></span><span class="cbc">${esc(c.codigo)}</span></a>`:`<a class="cbbtn" href="#cupons" data-go="cupons">Ver cupons</a>`)}
+function renderGrid(){
+  const q=$('q').value.trim().toLowerCase(),so=$('sort').value,fc=$('fcat').value,sc=$('soCupom').checked;
+  const cf=cupF&&D.cupons.find(c=>c.id===cupF);
+  const qn=q.replace(/^(n[ºo°]?\s*|#)/,'');let L=D.produtos.filter(noAr).map(p=>({p,k:calc(p)})).filter(({p,k})=>(filtro==='all'||p.loja===filtro)&&(fc==='all'||p.cat===fc)&&(p.nome.toLowerCase().includes(q)||(qn!==''&&String(p.n)===qn))&&(!sc||k.m)&&(!cf||vale(cf,p)));
+  const by={new:(a,b)=>b.p.t-a.p.t,pct:(a,b)=>b.k.pct-a.k.pct,save:(a,b)=>b.k.eco-a.k.eco,low:(a,b)=>a.k.fin-b.k.fin}[so];
+  L.sort((a,b)=>(!!b.p.destaque-!!a.p.destaque)||by(a,b));
+  $('cupBanner').innerHTML=cf?`<div class="banner"><span>Ofertas em que o cupom <b>${esc(cf.codigo)}</b> vale</span><button class="mini" data-clearcup>Ver todas</button></div>`:'';
+  const semFiltro=filtro==='all'&&fc==='all'&&!q&&!sc&&!cf;
+  /* até 4 destaques: 1 = cartão grande; 2 a 4 = faixa "Destaques do Gauchinho" */
+  const DEST=semFiltro?L.filter(x=>x.p.destaque).slice(0,4):[];
+  if(semFiltro&&!DEST.length&&L.length)DEST.push(L[0]);
+  const Lg=L.filter(x=>!DEST.includes(x)),fe=DEST.length?DEST[0]:null;
+  $('destaqueBox').innerHTML=DEST.length===1?`<h2 class="sec">Destaques de hoje</h2>`+destaqueHTML(fe.p,fe.k):DEST.length?`<section class="dests" aria-labelledby="dTit"><h2 class="sec" id="dTit">Destaques de hoje</h2><div class="grid dgrid">${DEST.map(({p,k})=>cardHTML(p,k).replace('class="tag c2"','class="tag c2 isdest"').replace('<div class="cimg">','<div class="cimg"><span class="dest">Destaque</span>')).join('')}</div></section>`:'';
+  /* carregar mais: 24 por vez no computador, 12 no celular; volta ao começo quando muda busca ou filtro */
+  const cel=matchMedia('(max-width:700px)').matches,passo=cel?12:24,sig=[filtro,fc,q,sc,so,cupF].join('|');
+  if(sig!==pagSig){pagSig=sig;mostrar=passo}
+  if(focoN){const i=Lg.findIndex(x=>+x.p.n===focoN);if(i>=mostrar)mostrar=Math.ceil((i+1)/passo)*passo;focoN=0}
+  const G=Lg.slice(0,mostrar),resto=Lg.length-G.length;
+  $('ofTitulo').textContent=semFiltro?'Ofertas de hoje':`${L.length} oferta${L.length===1?'':'s'} encontrada${L.length===1?'':'s'}`;
+  $('secHead').hidden=false;
+  const nc=matchMedia('(max-width:700px)').matches?2:4,vag=semFiltro&&G.length&&!resto?Math.max(nc-G.length,(nc-G.length%nc)%nc):0;$('grid').innerHTML=G.length?G.map(({p,k})=>cardHTML(p,k)).join('')+Array.from({length:vag},(_,i)=>`<div class="vaga" aria-hidden="true"><img src="logo-gauchinho.webp" alt="" width="64" height="64"><span>Próxima oferta ${G.length+i+1}<small>em breve, tchê!</small></span></div>`).join(''):(fe?'':`<div class="empty">${D.produtos.some(noAr)?'Nenhuma oferta encontrada com esses filtros.':'Nenhuma oferta no ar agora. Volte daqui a pouco, tchê!'}</div>`);
+  $('maisBox').innerHTML=resto>0?`<div class="mais"><button class="btn go" type="button" data-mais>Carregar mais ofertas</button><span class="note">Mostrando ${G.length} de ${Lg.length} ofertas</span></div>`:'';
+  $('heroCount').textContent=D.produtos.filter(noAr).length;
+  renderCupBand();
+  $('heroTotal').textContent=brl(D.produtos.filter(noAr).reduce((a,p)=>a+Math.max(0,calc(p).eco),0));
+}
+
+/* cupons */
+function renderCups(){
+  const L=[...D.cupons].sort((a,b)=>vencido(a)-vencido(b)||(a.validade||'9').localeCompare(b.validade||'9'));
+  $('cups').innerHTML=L.length?L.map(c=>{const s=STORES[c.loja]||STORES.ml,x=vencido(c),n=D.produtos.filter(p=>noAr(p)&&vale(c,p)).length;return `<div class="cup${x?' exp':''}">
+    <div class="l"><span class="store s-${esc(c.loja)}" style="position:static;align-self:flex-start">${esc(s.n)}</span>
+      <span class="val">${esc(valTxt(c))}</span>
+      ${c.desc?`<b style="font-size:16px">${esc(c.desc)}</b>`:''}
+      <div class="rules">${regras(c).map(r=>`<span>${esc(r)}</span>`).join('')}</div>
+      <span class="meta">${x?'Expirado':esc(fmtData(c.validade))}${c.exemplo?' · cupom de exemplo':''}</span>
+      ${!x&&n?`<button class="link" data-vercup="${esc(c.id)}">Vale em ${n} oferta${n>1?'s':''} agora</button>`:''}</div>
+    <div class="r"><span class="code">${esc(c.codigo)}</span><button class="mini" data-copy="${esc(c.codigo)}" ${x?'disabled':''}>Copiar</button></div>
+  </div>`}).join(''):`<div class="empty">Nenhum cupom no momento.</div>`;
+}
+
+/* economia */
+function ecoList(){return Object.entries(E).map(([id,v])=>{
+  if(typeof v==='number'){const p=D.produtos.find(x=>x.id===id);if(!p)return null;const k=calc(p);v={t:v,nome:p.nome,loja:p.loja,pago:k.fin,eco:k.eco};E[id]=v}
+  return {id,...v}}).filter(Boolean).sort((a,b)=>b.t-a.t)}
+function ecoHTML(L){
+  const total=L.reduce((a,x)=>a+x.eco,0),pago=L.reduce((a,x)=>a+x.pago,0);
+  const per=Object.keys(STORES).map(k=>({k,v:L.filter(x=>x.loja===k).reduce((a,x)=>a+x.eco,0)})),mx=Math.max(...per.map(x=>x.v),1);
+  return `<div class="sum">
+    <div class="stat"><small>Sua economia</small><b style="color:var(--green)">${brl(total)}</b></div>
+    <div class="stat"><small>Pagou no total</small><b>${brl(pago)}</b></div>
+    <div class="stat"><small>Desconto médio</small><b>${total+pago>0?Math.round(total/(total+pago)*100):0}%</b></div>
+    <div class="stat"><small>Compras marcadas</small><b>${L.length}</b></div></div>
+   ${L.length?`<h3 style="font-size:22px;margin-bottom:12px">Economia por loja</h3>
+    <div class="rows">${per.map(x=>`<div class="row"><span>${esc(STORES[x.k].n)}</span><span class="track"><i style="width:${x.v/mx*100}%;background:${STORES[x.k].bar}"></i></span><span>${brl(x.v)}</span></div>`).join('')}</div>
+    <div class="scroll" style="overflow-x:auto;margin-bottom:24px"><table class="hist"><thead><tr><th>Produto e loja</th><th class="num">Pagou</th><th class="num">Economizou</th><th></th></tr></thead><tbody>
+    ${L.map(x=>`<tr><td>${esc(x.nome)}<span class="hloja"><span class="store s-${esc(x.loja)}">${esc(STORES[x.loja]?.n||'Loja')}</span></span></td><td class="num" data-l="Pagou">${brl(x.pago)}</td><td class="num" data-l="Economizou" style="color:var(--green);font-weight:800">${brl(x.eco)}</td><td class="num"><button class="mini" data-buy="${esc(x.id)}" aria-label="Remover ${esc(x.nome)}">Remover</button></td></tr>`).join('')}
+    </tbody></table></div>`:`<div class="empty" style="margin-bottom:24px">Nas <a href="#ofertas">ofertas</a>, toque em "Comprei" no que você levou e a economia aparece aqui.</div>`}`;
+}
+function renderGuest(){const L=user?ecoList():[],n=$('ecoCount'),vis=user?load(ecoKey()+':visto',0):0,novos=user?Object.values(E).filter(v=>(v.t||0)>vis).length:0;n.hidden=!novos;n.textContent=novos;
+  $('guestEco').innerHTML=''}
+
+/* contas */
+const avatar=(u,size)=>{const s=size?`style="width:${size}px;height:${size}px;font-size:${size*.42}px"`:'';
+  return u&&safeImg(u.foto)?`<img class="av" ${s} alt="Foto de ${esc(u.nome)}" src="${esc(u.foto)}" id="avPrev">`:`<span class="av" ${s} id="avPrev" aria-hidden="true">${esc((u?.nome||'?').trim().charAt(0).toUpperCase()||'?')}</span>`};
+const pickFoto=u=>`<div class="avpick">${avatar(contaFoto?{nome:u?.nome||'',foto:contaFoto}:u,80)}<label>Foto de perfil<input type="file" accept="image/*" data-avfile></label></div>`;
+async function hash(pw,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pw));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function shrink(file,S,square,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');
+  if(square){const m=Math.min(im.width,im.height);c.width=c.height=S;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S)}
+  else{const sc=Math.min(1,S/im.width);c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height)}
+  cb(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file)}
+function updTab(){$('contaTab').textContent='Meu Perfil';$('btnCriar').hidden=!!user}
+function renderConta(){
+  const box=gateOn?$('gateBox'):$('conta');
+  if(!user&&gateOn&&gateStep==='escolha'){box.innerHTML=`<h2 class="h2">Bem-vindo, tchê!</h2>
+    <p class="note" style="margin:0 0 8px">Crie sua conta para registrar as suas compras e ver quanto você já economizou.</p>
+    <button class="btn go big" type="button" data-gstep="criar">Criar conta</button>
+    <button class="btn ghost big" type="button" data-gstep="entrar">Já tenho conta</button>
+    <div class="or"><span>ou</span></div>
+    <button class="btn ghost big" type="button" data-guest>Continuar como convidado</button>
+    <p class="note" style="margin:10px 0 0">Como convidado você vê todas as ofertas e cupons, mas não consegue registrar nem ver a sua economia. Para isso, é só criar sua conta.</p>`;return}
+  if(!user&&!gateOn){box.innerHTML=`<div class="auth"><h2 class="h2">Meu Perfil</h2>
+    <div class="guest" style="margin:12px 0 18px"><b style="color:inherit">Você está como convidado.</b> Crie sua conta para registrar as suas compras e ver quanto você já economizou. Se já tem conta, é só entrar.</div>
+    <div style="display:grid;gap:10px;max-width:420px"><button class="btn go big" type="button" data-open="criar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Criar conta</button><button class="btn ghost big" type="button" data-open="entrar">Entrar</button></div></div>`;return}
+  if(!user&&verif){const sn=verif.modo==='senha';
+    box.innerHTML=`<button class="back" type="button" data-vback>← ${sn?'Voltar':'Trocar e-mail'}</button><div class="auth"><h2 class="h2">${sn?'Criar nova senha':'Confirme seu e-mail'}</h2>
+    <p class="note" style="margin:0">Mandamos um código de 6 números para <b style="color:inherit">${esc(mascEmail(verif.email))}</b>. Ele vale por ${COD_MIN} minutos. Se não achar, olhe a caixa de spam.</p>
+    ${PROTOTIPO?`<div class="protocod"><b>Modo protótipo:</b> aqui o e-mail ainda não é enviado. Quando o site for lançado, o código chega no e-mail da pessoa. Código de teste: <code>${verif.codigo}</code></div>`:''}
+    <form class="box" id="fv" novalidate>
+      <label>Código de verificação<input class="inp codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="000000"></label>
+      ${sn?`<label>Nova senha<input class="inp pw" name="senha" type="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres"></label>
+      <label>Confirmar nova senha<input class="inp pw" name="senha2" type="password" autocomplete="new-password"></label>
+      <label class="chk"><input type="checkbox" data-showpw> Mostrar senha</label>`:''}
+      <p class="err" id="fvErr" role="alert"></p>
+      <button class="btn go" type="submit">${sn?'Salvar nova senha':'Confirmar e criar conta'}</button>
+      <button class="btn ghost" type="button" data-reenviar disabled>Reenviar código em ${COD_ESPERA}s</button>
+    </form></div>`;return}
+  if(!user&&recup){box.innerHTML=`<button class="back" type="button" data-rback>← Voltar para entrar</button><div class="auth"><h2 class="h2">Esqueci minha senha</h2>
+    <p class="note" style="margin:0">Digite o e-mail da sua conta. Vamos mandar um código para você criar uma senha nova.</p>
+    <form class="box" id="fr" novalidate>
+      <label>E-mail<input class="inp" name="email" type="email" autocomplete="email"></label>
+      <p class="err" id="frErr" role="alert"></p>
+      <button class="btn go" type="submit">Enviar código</button>
+    </form></div>`;return}
+  if(!user){const cr=authMode==='criar';
+    box.innerHTML=(gateOn?'<button class="back" type="button" data-gstep="escolha">← Voltar</button>':'')+`<div class="auth"><h2 class="h2">${cr?'Crie sua conta':'Entrar na conta'}</h2>
+    <p class="note" style="margin:0">Com uma conta, sua economia fica guardada no seu perfil.</p>
+    <div class="seg"><button type="button" data-am="criar" aria-pressed="${cr}">Criar conta</button><button type="button" data-am="entrar" aria-pressed="${!cr}">Entrar</button></div>
+    <form class="box" id="fa" novalidate>
+      ${cr?pickFoto(null)+`<label>Nome da conta<input class="inp" name="nome" maxlength="40" autocomplete="nickname"></label>`:''}
+      <label>E-mail<input class="inp" name="email" type="email" autocomplete="email"></label>
+      <label>Senha<input class="inp pw" name="senha" type="password" autocomplete="${cr?'new-password':'current-password'}" ${cr?'placeholder="Pelo menos 6 caracteres"':''}></label>
+      ${cr?`<label>Confirmar senha<input class="inp pw" name="senha2" type="password" autocomplete="new-password"></label>`:''}
+      <label class="chk"><input type="checkbox" data-showpw> Mostrar senha</label>
+      ${cr?`<label class="chk"><input type="checkbox" name="aceite"> <span>Li e aceito a <a href="#privacidade" data-priv>Política de privacidade</a></span></label>`:''}
+      <p class="err" id="faErr" role="alert"></p>
+      <button class="btn go" type="submit">${cr?'Criar conta e receber código':'Entrar'}</button>
+      ${cr?'':'<button class="link" type="button" data-esqueci style="justify-self:center">Esqueci minha senha</button>'}
+    </form></div>`+(gateOn?'<div class="or"><span>ou</span></div><button class="btn ghost" type="button" data-guest>Continuar como convidado</button>':'');return}
+  const u=C[user];
+  if(editing){box.innerHTML=`<div class="auth"><h2 class="h2" style="margin-bottom:16px">Editar perfil</h2>
+    <form class="box" id="fe" novalidate>${pickFoto(u)}
+      <label>Nome da conta<input class="inp" name="nome" maxlength="40" value="${esc(u.nome)}"></label>
+      <label>Nova senha<input class="inp pw" name="senha" type="password" autocomplete="new-password" placeholder="Deixe em branco para manter"></label>
+      <label>Senha atual<input class="inp pw" name="atual" type="password" autocomplete="current-password" placeholder="Só se for trocar a senha"></label>
+      <label class="chk"><input type="checkbox" data-showpw> Mostrar senha</label>
+      <p class="err" id="feErr" role="alert"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" type="submit">Salvar perfil</button><button class="btn ghost" type="button" data-noedit>Cancelar</button></div>
+    </form></div>`;return}
+  box.innerHTML=`<div class="prof">${avatar(u)}<div><h2>${esc(u.nome)}</h2><div class="meta">${esc(u.email)} · na conta desde ${new Date(u.criado).toLocaleDateString('pt-BR')}</div></div></div>
+    ${ecoHTML(ecoList())}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" data-edit>Editar perfil</button><button class="btn ghost" type="button" data-sair>Sair</button><button class="btn danger" type="button" data-del>Excluir conta</button></div>
+    ${delAsk?`<div class="ask" role="alert"><b>Excluir a conta e toda a economia guardada?</b><p class="note" style="margin:4px 0 10px">Isso não pode ser desfeito.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger" type="button" data-delok>Sim, excluir</button><button class="btn ghost" type="button" data-delno>Cancelar</button></div></div>`:''}`;
+}
+function entrar(email){user=email;E=load(ecoKey(),{});
+  save(SES,user);contaFoto=null;editing=false;delAsk=false;updTab();render();
+  if(gateOn){showGate(false);location.hash='ofertas'}else renderConta()}
+function sair(){user=null;save(SES,null);E={};editing=false;delAsk=false;authMode='entrar';updTab();render();renderConta()}
+function openGate(mode){showGate(true);if(mode){verif=null;recup=false;authMode=mode;gateStep='form';contaFoto=null;renderConta()}}
+function showGate(on){gateOn=on;gateStep='escolha';$('gate').hidden=!on;document.body.style.overflow=on?'hidden':'';
+  if(on){$('conta').innerHTML='';$('gate').scrollTop=0}else $('gateBox').innerHTML='';renderConta()}
+
+/* painel */
+function renderAdmin(){
+  $('lp').innerHTML=[...D.produtos].sort((a,b)=>(!!b.destaque-!!a.destaque)||b.t-a.t).map(p=>{const k=calc(p),ok=noAr(p),st=p.acabou?'acabou':ok?'no ar':'vencida',ck=K[p.id]||0;return `<div class="li${ok?'':' fora'}"><div class="lt"><b>Nº ${+p.n} · ${esc(p.nome)}</b><small><span class="st${ok?'':' x'}">${st}</span>${p.destaque?' · <b class="dl">destaque</b>':''} · ${ck} clique${ck===1?'':'s'} · ${esc(STORES[p.loja]?.n)} · ${brl(k.fin)} (-${k.pct}%)${k.m?' com '+esc(k.m.c.codigo):''} · conferido ${quando(p.atualizado)}</small></div>
+    <div class="lb"><button class="mini" data-ok="${esc(p.id)}" title="Marca que o preço foi conferido agora">Preço confere</button><button class="mini" data-ac="${esc(p.id)}">${p.acabou?'Voltou':'Acabou'}</button><button class="mini" data-dest="${esc(p.id)}">${p.destaque?'Tirar destaque':'Destacar'}</button><button class="mini" data-ep="${esc(p.id)}">Editar</button><button class="mini" data-dup="${esc(p.id)}">Duplicar</button><button class="mini" data-dp="${esc(p.id)}">Excluir</button></div></div>`}).join('')||'<p class="note">Nenhuma oferta cadastrada.</p>';
+  $('lc').innerHTML=D.cupons.map(c=>{const n=D.produtos.filter(p=>vale(c,p)).length;return `<div class="li"><div><b>${esc(c.codigo)} · ${esc(valTxt(c))}</b><small>${esc(STORES[c.loja]?.n)} · ${vencido(c)?'expirado':`vale em ${n} oferta${n===1?'':'s'}`}</small></div>
+    <div style="display:flex;gap:6px"><button class="mini" data-ec="${esc(c.id)}">Editar</button><button class="mini" data-dc="${esc(c.id)}">Excluir</button></div></div>`}).join('')||'<p class="note">Nenhum cupom cadastrado.</p>';
+}
+function handle(s){return String(s||'').trim().replace(/^@/,'').replace(/[^\w.]/g,'')}
+function renderSite(){const c=D.config||{},ig=handle(c.insta),tt=handle(c.tiktok),em=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email||'')?c.email:'';
+  const redes=[ig&&`<a href="https://www.instagram.com/${esc(ig)}" target="_blank" rel="noopener">Instagram @${esc(ig)}</a>`,tt&&`<a href="https://www.tiktok.com/@${esc(tt)}" target="_blank" rel="noopener">TikTok @${esc(tt)}</a>`].filter(Boolean);
+  $('redes').innerHTML=`<b>Gauchinho da Promo</b>${redes.length?': siga no '+redes.join(' e no ')+' para ver as ofertas primeiro.':': siga nas redes para ver as ofertas primeiro.'}${em?` Contato: <a href="mailto:${esc(em)}">${esc(em)}</a>`:''}`;
+  $('privContato').innerHTML=em?` pelo e-mail <a href="mailto:${esc(em)}">${esc(em)}</a>`:(redes.length?' pelas nossas redes: '+redes.join(' ou '):' pelas nossas redes sociais');
+  const f=$('fs');if(document.activeElement?.form!==f){f.insta.value=c.insta||'';f.tiktok.value=c.tiktok||'';f.email.value=c.email||''}}
+function render(){renderGrid();renderCups();renderGuest();renderAdmin();renderSite();if(user&&!editing)renderConta()}
+
+/* selects */
+$('fcat').innerHTML='<option value="all">Todas</option>'+opts(CATS);
+$('floja').addEventListener('change',()=>{filtro=$('floja').value;renderGrid()});
+$('btnBusca').addEventListener('click',()=>{const bx=$('buscaBox'),fora=location.hash&&location.hash!=='#ofertas';if(fora)location.hash='ofertas';const abrir=fora||bx.hidden;bx.hidden=!abrir;if(!abrir&&$('q').value){$('q').value='';renderGrid()}$('btnBusca').setAttribute('aria-expanded',abrir);if(abrir){setTimeout(()=>{bx.scrollIntoView({block:'center',behavior:'smooth'});$('q').focus()},80)}});
+const fp=$('fp'),fc=$('fc');
+fp.loja.innerHTML=opts(STORES);fp.cat.innerHTML=opts(CATS);fc.loja.innerHTML=opts(STORES);
+$('fcCats').innerHTML=Object.entries(CATS).map(([k,v])=>`<label><input type="checkbox" name="cats" value="${k}"> ${esc(v)}</label>`).join('');
+
+/* rotas */
+const VIEWS=['ofertas','cupons','conta','painel','privacidade'];
+function route(){let v=location.hash.slice(1);if(v==='economia')v='conta';
+  const mo=v.match(/^oferta-(\d+)$/);if(mo){v='ofertas';focoOferta(+mo[1])}
+  if(!VIEWS.includes(v))v='ofertas';
+  if(v!=='privacidade')privBack=null;
+  $('privBack').innerHTML=privBack?`<button class="back" type="button" data-open="${privBack}">← Voltar ao cadastro</button>`:'';
+  if(v==='privacidade')window.scrollTo(0,$('v-privacidade').getBoundingClientRect().top+scrollY-56);
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  if(v==='conta'&&user){save(ecoKey()+':visto',Date.now());const n=$('ecoCount');n.hidden=true}
+  const hero=document.querySelector('.hero2'),semHero=v==='conta';if(hero)hero.hidden=semHero;if(semHero&&!gateOn){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));setTimeout(()=>window.scrollTo(0,0),30)}
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+function focoOferta(n){const p=D.produtos.find(x=>+x.n===n);
+  if(!p||!noAr(p)){setTimeout(()=>toast(p?'Essa oferta já acabou. Veja as outras, tchê!':'Oferta não encontrada'),60);return}
+  focoN=n;filtro='all';cupF=null;$('q').value='';$('fcat').value='all';$('soCupom').checked=false;$('floja').value='all';renderGrid();
+  setTimeout(()=>{const el=$('oferta-'+n);if(!el)return;window.scrollTo({top:el.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')},80)}
+addEventListener('hashchange',route);
+function descerPara(v){const el=v==='ofertas'&&!$('secHead').hidden?$('secHead'):$('v-'+v);if(!el)return;const nav=document.querySelector('nav.tabs.top'),h=nav?nav.getBoundingClientRect().height:0;
+  const reduz=matchMedia('(prefers-reduced-motion:reduce)').matches;window.scrollTo({top:el.getBoundingClientRect().top+scrollY-h-(v==='ofertas'?12:0),behavior:reduz?'auto':'smooth'})}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();const v=a.dataset.go;
+  if(location.hash!=='#'+v)history.pushState(null,'','#'+v);route();requestAnimationFrame(()=>descerPara(v))});
+addEventListener('popstate',route);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&gateOn)showGate(false)});
+
+/* cliques */
+document.addEventListener('click',e=>{const g=e.target.closest('a[data-clk]');if(g){K[g.dataset.clk]=(K[g.dataset.clk]||0)+1;save(CLQ,K);renderAdmin()}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-priv]');if(a){e.preventDefault();privBack=gateOn?authMode:null;if(gateOn)showGate(false);if(location.hash==='#privacidade')route();else location.hash='privacidade'}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.buy){const id=d.buy;if(!user){openGate('criar');toast('Crie sua conta para registrar e ver a sua economia');return}if(E[id])delete E[id];else{const p=D.produtos.find(x=>x.id===id);if(!p)return;const k=calc(p);E[id]={t:Date.now(),nome:p.nome,loja:p.loja,pago:k.fin,eco:k.eco};toast(`Boa, tchê! Economia de ${brl(k.eco)} registrada`)}save(ecoKey(),E);render()}
+  else if(d.share){const p=D.produtos.find(x=>x.id===d.share);if(!p)return;const k=calc(p),url=linkOferta(p),txt=semPreco(p)?`${p.nome} no Gauchinho da Promo`:`${p.nome} por ${brl(k.fin)} no Gauchinho da Promo`;
+    const copiar=()=>navigator.clipboard?.writeText(url).then(()=>toast('Link da oferta copiado')).catch(()=>toast('Link: '+url));
+    try{if(navigator.share)navigator.share({title:'Gauchinho da Promo',text:txt,url}).catch(e=>{if(e?.name!=='AbortError')copiar()});else copiar()}catch(e){copiar()}}
+  else if(d.copy){const c=d.copy;navigator.clipboard?.writeText(c).then(()=>toast('Cupom '+c+' copiado')).catch(()=>toast('Copie o código: '+c))}
+  else if(d.vercup){cupF=d.vercup;filtro='all';$('floja').value='all';location.hash='ofertas';renderGrid()}
+  else if(b.hasAttribute('data-clearcup')){cupF=null;renderGrid()}
+  else if(d.dest){const p=D.produtos.find(x=>x.id===d.dest);if(!p)return;p.destaque=!p.destaque;persist();toast(p.destaque?'Oferta em destaque: aparece primeiro no site':'Destaque removido')}
+  else if(d.dup){const o=D.produtos.find(x=>x.id===d.dup);if(!o)return;const n=Math.max(0,...D.produtos.map(x=>+x.n||0))+1;
+    const c={...structuredClone(o),id:uid(),n,nome:o.nome+' (cópia)',t:Date.now(),atualizado:Date.now(),acabou:false,destaque:false};D.produtos.push(c);persist();
+    const b2=document.querySelector(`[data-ep="${c.id}"]`);if(b2)b2.click();toast(`Cópia criada como Nº ${n}. Ajuste e salve`)}
+  else if(d.ok){const p=D.produtos.find(x=>x.id===d.ok);if(!p)return;p.atualizado=Date.now();persist();toast('Preço marcado como conferido agora')}
+  else if(d.ac){const p=D.produtos.find(x=>x.id===d.ac);if(!p)return;p.acabou=!p.acabou;if(!p.acabou)p.atualizado=Date.now();persist();toast(p.acabou?'Oferta tirada do ar':'Oferta de volta no ar')}
+  else if(d.dp){D.produtos=D.produtos.filter(p=>p.id!==d.dp);persist();toast('Oferta excluída')}
+  else if(d.dc){D.cupons=D.cupons.filter(c=>c.id!==d.dc);if(cupF===d.dc)cupF=null;persist();toast('Cupom excluído')}
+  else if(d.ep){const p=D.produtos.find(x=>x.id===d.ep);if(!p)return;editP=p.id;fotoTmp=null;
+    fp.nome.value=p.nome;fp.link.value=p.link;fp.loja.value=p.loja;fp.cat.value=p.cat||'outros';fp.de.value=decStr(p.de);fp.por.value=decStr(p.por);fp.obs.value=p.obs||'';fp.ate.value=p.ate||'';catManual=true;lojaManual=true;$('fpAuto').textContent='';
+    $('fpTitle').textContent='Editar oferta';$('fpBtn').textContent='Salvar alterações';$('fpCancel').hidden=false;prevP();fp.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(d.ec){const c=D.cupons.find(x=>x.id===d.ec);if(!c)return;editC=c.id;
+    fc.codigo.value=c.codigo;fc.loja.value=c.loja;fc.tipo.value=c.tipo||'pct';fc.valor.value=decStr(c.valor);fc.minimo.value=decStr(c.minimo);fc.teto.value=decStr(c.teto);
+    fc.validade.value=c.validade||'';fc.desc.value=c.desc||'';fc.querySelectorAll('[name=cats]').forEach(i=>i.checked=(c.cats||[]).includes(i.value));
+    $('fcTitle').textContent='Editar cupom';$('fcBtn').textContent='Salvar alterações';$('fcCancel').hidden=false;prevC();fc.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(d.am){authMode=d.am;contaFoto=null;verif=null;recup=false;renderConta()}
+  else if(d.gstep){verif=null;recup=false;if(d.gstep==='escolha')gateStep='escolha';else{authMode=d.gstep;gateStep='form'}contaFoto=null;renderConta();$('gate').scrollTop=0}
+  else if(b.hasAttribute('data-reenviar')){if(!verif||Date.now()-verif.envio<COD_ESPERA*1000)return;enviarCodigo();renderConta();tickVerif();toast('Mandamos um código novo')}
+  else if(b.hasAttribute('data-vback')){const m=verif&&verif.modo;verif=null;if(m==='senha')recup=true;renderConta()}
+  else if(b.hasAttribute('data-esqueci')){recup=true;renderConta()}
+  else if(b.hasAttribute('data-rback')){recup=false;authMode='entrar';renderConta()}
+  else if(d.open){openGate(d.open)}
+  else if(b.hasAttribute('data-guest')){showGate(false)}
+  else if(b.hasAttribute('data-edit')){editing=true;contaFoto=null;renderConta()}
+  else if(b.hasAttribute('data-noedit')){editing=false;contaFoto=null;renderConta()}
+  else if(b.hasAttribute('data-sair')){sair();toast('Você saiu da conta')}
+  else if(b.hasAttribute('data-del')){delAsk=true;renderConta()}
+  else if(b.hasAttribute('data-delno')){delAsk=false;renderConta()}
+  else if(b.hasAttribute('data-delok')){const k=ecoKey();delete C[user];save(CONTAS,C);try{localStorage.removeItem(k)}catch(e){}sair();toast('Conta excluída')}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mais]');if(!b)return;const antes=$('grid').querySelectorAll('article').length;
+  mostrar+=matchMedia('(max-width:700px)').matches?12:24;renderGrid();
+  const novo=$('grid').querySelectorAll('article')[antes];if(novo){const a=novo.querySelector('a');if(a)a.focus({preventScroll:true})}});
+['q','fcat','sort','soCupom'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',renderGrid));
+
+/* conta: foto, senha visível, formulários */
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.ph&&t.src!==t.dataset.ph)t.src=t.dataset.ph},true);
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.matches('[data-showpw]'))t.closest('form').querySelectorAll('.pw').forEach(i=>i.type=t.checked?'text':'password');
+  if(t.matches('[data-avfile]')&&t.files[0])shrink(t.files[0],256,true,u=>{contaFoto=u;const p=$('avPrev'),im=document.createElement('img');im.className='av';im.id='avPrev';im.alt='Prévia da foto';im.src=u;im.style.cssText=p.style.cssText;p.replaceWith(im)})});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fv'&&f.id!=='fr')return;e.preventDefault();
+  const err=m=>{$(f.id+'Err').textContent=m};
+  if(f.id==='fr'){const email=f.email.value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return err('Digite um e-mail válido');
+    if(!C[email])return err('Não encontramos conta com esse e-mail. Confira ou crie uma conta.');
+    iniciarVerif('senha',email,null);toast('Código enviado para o seu e-mail');return}
+  if(!verif)return;const cod=f.codigo.value.replace(/\D/g,'');
+  if(cod.length!==6)return err('Digite os 6 números do código');
+  if(Date.now()>verif.exp)return err('Esse código venceu. Toque em Reenviar código para receber outro.');
+  if(verif.tent>=COD_TENT)return err('Muitas tentativas erradas. Toque em Reenviar código para receber outro.');
+  if(cod!==verif.codigo){verif.tent++;const r=COD_TENT-verif.tent;return err(r>0?`Código incorreto. Você ainda tem ${r} tentativa${r===1?'':'s'}.`:'Muitas tentativas erradas. Toque em Reenviar código para receber outro.')}
+  if(verif.modo==='criar'){const d=verif.dados;if(C[d.email]){verif=null;authMode='entrar';renderConta();return toast('Essa conta já existe. Entre com sua senha.')}
+    C[d.email]={...d,criado:Date.now(),verificado:Date.now()};save(CONTAS,C);verif=null;entrar(d.email);toast(`E-mail confirmado! Bem-vindo, ${d.nome.split(' ')[0]}!`)}
+  else{const s1=f.senha.value;if(s1.length<6)return err('A senha precisa ter pelo menos 6 caracteres');if(s1!==f.senha2.value)return err('As senhas não são iguais');
+    const u=C[verif.email];u.salt=uid()+uid();u.hash=await hash(s1,u.salt);save(CONTAS,C);const em=verif.email;verif=null;entrar(em);toast('Senha nova salva. Bem-vindo de volta!')}});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fa'&&f.id!=='fe')return;e.preventDefault();
+  const err=m=>{$(f.id+'Err').textContent=m};
+  if(f.id==='fa'){const email=f.email.value.trim().toLowerCase(),senha=f.senha.value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return err('Digite um e-mail válido');
+    if(authMode==='criar'){const nome=f.nome.value.trim();
+      if(nome.length<2)return err('O nome da conta precisa ter pelo menos 2 letras');
+      if(C[email])return err('Já existe uma conta com esse e-mail. Toque em Entrar.');
+      if(senha.length<6)return err('A senha precisa ter pelo menos 6 caracteres');
+      if(senha!==f.senha2.value)return err('As senhas não são iguais');
+      if(!f.aceite.checked)return err('Para criar a conta, aceite a Política de privacidade');
+      const salt=uid()+uid();iniciarVerif('criar',email,{nome,email,foto:contaFoto||'',salt,hash:await hash(senha,salt),aceite:Date.now()});toast('Código enviado para o seu e-mail')}
+    else{const u=C[email];if(!u||u.hash!==await hash(senha,u.salt))return err('E-mail ou senha incorretos');entrar(email);toast(`Bah, que bom te ver, ${u.nome.split(' ')[0]}!`)}}
+  else{const u=C[user],nome=f.nome.value.trim();
+    if(nome.length<2)return err('O nome da conta precisa ter pelo menos 2 letras');
+    if(f.senha.value){if(f.senha.value.length<6)return err('A nova senha precisa ter pelo menos 6 caracteres');
+      if(u.hash!==await hash(f.atual.value,u.salt))return err('A senha atual está incorreta');u.salt=uid()+uid();u.hash=await hash(f.senha.value,u.salt)}
+    u.nome=nome;if(contaFoto)u.foto=contaFoto;save(CONTAS,C);contaFoto=null;editing=false;updTab();render();renderConta();toast('Perfil atualizado')}});
+
+/* formulário de oferta */
+function prevP(){const de=num(fp.de.value),por=num(fp.por.value);
+  if(!(de>0)||!(por>=0)){$('fpPrev').textContent='';return}
+  if(por>=de){$('fpPrev').textContent='O preço com desconto precisa ser menor que o original';return}
+  const k=calc({loja:fp.loja.value,cat:fp.cat.value,de,por});
+  $('fpPrev').textContent=`${Math.round((1-por/de)*100)}% de desconto`+(k.m?` · com o cupom ${k.m.c.codigo} fica ${brl(k.fin)} (${k.pct}% no total)`:'')+` · economia de ${brl(k.eco)}`}
+['de','por','loja','cat'].forEach(n=>fp[n].addEventListener(n==='de'||n==='por'?'input':'change',prevP));
+/* preenchimento automático pelo link e pelo nome */
+const semAc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function lojaDoLink(u){try{const d=new URL(u.trim()).hostname.toLowerCase();
+  if(/(^|\.)(mercadoli[vb]re\.com|meli\.la|mlstatic\.com)/.test(d))return 'ml';
+  if(/(^|\.)(amazon\.|amzn\.|a\.co$|link\.amazon)/.test(d))return 'amz';
+  if(/(^|\.)(shopee\.|shp\.ee)/.test(d))return 'sh'}catch(e){}return ''}
+const PALAVRAS=[
+ ['farmacia',/protetor solar|vitamina|remedio|shampoo|condicionador|hidratante|desodorante|perfume|escova de dente|creme dental|pasta de dente|maquiagem|batom|base liquida|sabonete|termometro|curativo|dermo|serum|skincare|colageno|fio dental|absorvente/],
+ ['mercado',/\bcafe\b|cafe em|arroz|feijao|\bleite\b|azeite|acucar|chocolate|biscoito|bolacha|cerveja|refrigerante|\bagua\b|\bsuco\b|sabao|detergente|amaciante|papel higienico|fralda|racao|whey|creatina|suplemento|erva mate|\bcha\b|macarrao|tempero|lava roupa/],
+ ['eletronicos',/celular|smartphone|iphone|galaxy|xiaomi|redmi|motorola|notebook|laptop|tablet|ipad|\bfone|headset|headphone|earbuds|airpods|smart ?tv|\btv\b|televis|monitor|mouse|teclado|carregador|power ?bank|\bcabo\b|caixa de som|alexa|echo|kindle|playstation|\bps5\b|xbox|nintendo|console|camera|\bssd\b|pendrive|smartwatch|relogio inteligente|roteador|\bjbl\b|impressora|gamer|controle/],
+ ['casa',/air ?fryer|fritadeira|panela|frigideira|liquidificador|cafeteira|geladeira|fogao|micro-?ondas|aspirador|ventilador|colchao|travesseiro|lencol|toalha|cadeira|\bmesa\b|sofa|organizador|garrafa|\bcopo|talher|faqueiro|ferramenta|furadeira|parafusadeira|lampada|cortina|tapete|edredom|cobertor|potes?\b|mop|vassoura|ventilador|purificador/],
+ ['roupa',/camis|calca|tenis|sapato|\bbota|sandalia|chinelo|bermuda|\bshort|vestido|blusa|jaqueta|casaco|moletom|\bmeias?\b|cueca|calcinha|sutia|\bbone\b|roupa|jeans|\bsaia\b|\bpolo\b|regata|pijama|bolsa|mochila|carteira|oculos|relogio|legging|conjunto/]];
+function catDoNome(n){const s=semAc(n);for(const [c,re] of PALAVRAS)if(re.test(s))return c;return ''}
+let catManual=false,lojaManual=false;
+fp.cat.addEventListener('change',()=>{catManual=true});fp.loja.addEventListener('change',()=>{lojaManual=true});
+function autoP(){const msgs=[];const l=lojaDoLink(fp.link.value);
+  if(l&&!lojaManual){fp.loja.value=l;msgs.push(`Loja: ${STORES[l].n} (pelo link)`)}else if(fp.link.value.trim()&&!l&&!lojaManual)msgs.push('Não reconheci a loja pelo link: escolha abaixo');
+  const c=catDoNome(fp.nome.value);if(c&&!catManual){fp.cat.value=c;msgs.push(`Categoria sugerida: ${CATS[c]} (pelo nome)`)}
+  $('fpAuto').textContent=msgs.join(' · ');prevP()}
+fp.link.addEventListener('input',autoP);fp.nome.addEventListener('input',autoP);
+/* preenchimento automático completo (funciona no site publicado, com o servidor da Vercel) */
+let buscando=false;
+async function buscarPeloLink(){const link=fp.link.value.trim();if(buscando||!/^https?:\/\//i.test(link)||!lojaDoLink(link))return;
+  buscando=true;const btn=$('fpAutoBtn');btn.disabled=true;btn.textContent='Buscando...';$('fpAuto').textContent='Buscando nome, preços e foto na loja...';
+  try{const r=await fetch('/api/preencher',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(window.GAUCHINHO_TOKEN||'')},body:JSON.stringify({link})});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!j){$('fpAuto').textContent='O preenchimento completo funciona quando o site estiver no ar na Vercel. Por enquanto, a loja e a categoria já vêm sozinhas: preencha nome e preços.';return}
+    if(!j.ok){$('fpAuto').textContent=j.erro||'Não consegui ler esse link. Preencha à mão.';return}
+    if(j.loja){fp.loja.value=j.loja;lojaManual=true}
+    if(j.nome)fp.nome.value=j.nome;if(j.de)fp.de.value=decStr(j.de);if(j.por)fp.por.value=decStr(j.por);
+    if(j.cat&&j.cat!=='outros'){fp.cat.value=j.cat;catManual=true}
+    if(j.foto&&/^https:\/\//.test(j.foto)){fotoTmp=j.foto;const im=$('fpFoto');im.src=j.foto;im.hidden=false}
+    $('fpAuto').textContent=['Preenchido pela loja. Confira antes de publicar.',...(j.avisos||[])].join(' ');prevP()}
+  catch(e){$('fpAuto').textContent='O preenchimento completo funciona quando o site estiver no ar na Vercel. Por enquanto, a loja e a categoria já vêm sozinhas: preencha nome e preços.'}
+  finally{buscando=false;btn.disabled=false;btn.textContent='Preencher pelo link'}}
+$('fpAutoBtn').addEventListener('click',buscarPeloLink);
+fp.link.addEventListener('paste',()=>setTimeout(buscarPeloLink,0));
+fp.link.addEventListener('change',()=>{if(!editP&&!fp.nome.value.trim())buscarPeloLink()});
+fp.foto.addEventListener('change',()=>{const f=fp.foto.files[0];if(f)shrink(f,480,false,u=>{fotoTmp=u})});
+function resetP(){fp.reset();catManual=false;lojaManual=false;$('fpAuto').textContent='';$('fpFoto').hidden=true;$('fpFoto').removeAttribute('src');editP=null;fotoTmp=null;$('fpTitle').textContent='Nova oferta';$('fpBtn').textContent='Adicionar oferta';$('fpCancel').hidden=true;prevP()}
+$('fpCancel').addEventListener('click',resetP);
+fp.addEventListener('submit',e=>{e.preventDefault();const de=num(fp.de.value),por=num(fp.por.value);
+  if(!(de>0)||!(por>=0)||por>=de){toast('Confira os preços');return}
+  const base={nome:fp.nome.value.trim(),link:fp.link.value.trim(),loja:fp.loja.value,cat:fp.cat.value,de,por,obs:fp.obs.value.trim(),ate:fp.ate.value,atualizado:Date.now(),acabou:false};
+  if(editP){const p=D.produtos.find(x=>x.id===editP);Object.assign(p,base);if(fotoTmp)p.foto=fotoTmp;toast('Oferta atualizada')}
+  else{const n=Math.max(0,...D.produtos.map(x=>+x.n||0))+1;D.produtos.push({id:uid(),...base,n,foto:fotoTmp||'',t:Date.now()});toast(`Oferta Nº ${n} publicada`)}
+  resetP();persist()});
+
+/* formulário de cupom */
+const readC=()=>({codigo:fc.codigo.value.trim().toUpperCase(),loja:fc.loja.value,tipo:fc.tipo.value,valor:num(fc.valor.value),
+  minimo:Math.max(0,num(fc.minimo.value)||0),teto:Math.max(0,num(fc.teto.value)||0),cats:[...fc.querySelectorAll('[name=cats]:checked')].map(i=>i.value),
+  validade:fc.validade.value,desc:fc.desc.value.trim()});
+function prevC(){$('valLbl').textContent=fc.tipo.value==='valor'?'Desconto (R$)':'Desconto (%)';fc.teto.disabled=fc.tipo.value==='valor';
+  const c=readC();if(!(c.valor>0)){$('fcPrev').textContent='';return}
+  const n=D.produtos.filter(p=>vale(c,p)).length;$('fcPrev').textContent=`${descTxt({...c,desc:''})} · ${regras(c).slice(1).join(' · ')} · vale em ${n} oferta${n===1?'':'s'} agora`}
+fc.addEventListener('input',prevC);fc.addEventListener('change',prevC);
+function resetC(){fc.reset();editC=null;$('fcTitle').textContent='Novo cupom';$('fcBtn').textContent='Adicionar cupom';$('fcCancel').hidden=true;prevC()}
+$('fcCancel').addEventListener('click',resetC);
+fc.addEventListener('submit',e=>{e.preventDefault();const c=readC();
+  if(!c.codigo){toast('Digite o código do cupom');return}
+  if(!(c.valor>0)||(c.tipo==='pct'&&c.valor>=100)){toast('Confira o valor do desconto');return}
+  if(c.tipo==='valor')c.teto=0;
+  if(editC){Object.assign(D.cupons.find(x=>x.id===editC),c);toast('Cupom atualizado')}else{D.cupons.push({id:uid(),...c});toast('Cupom adicionado')}
+  resetC();persist()});
+
+$('fs').addEventListener('submit',e=>{e.preventDefault();const f=$('fs'),em=f.email.value.trim();
+  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){toast('Confira o e-mail de contato');return}
+  D.config={insta:handle(f.insta.value),tiktok:handle(f.tiktok.value),email:em};f.querySelector('button').focus();persist();toast('Dados do site salvos')});
+/* backup */
+$('bkCopy').addEventListener('click',()=>{const t=JSON.stringify(D);$('bk').value=t;navigator.clipboard?.writeText(t).then(()=>toast('Dados copiados')).catch(()=>toast('Selecione o texto e copie'))});
+$('bkLoad').addEventListener('click',()=>{try{const x=JSON.parse($('bk').value);if(!Array.isArray(x.produtos)||!Array.isArray(x.cupons))throw 0;D=x;persist();toast('Dados importados')}catch(e){toast('Backup inválido')}});
+$('bkReset').addEventListener('click',()=>{D=structuredClone(SAMPLE);D.config={};K={};save(CLQ,K);cupF=null;persist();toast('Dados iniciais restaurados')});
+
+/* ===== ofertas automáticas =====
+   O n8n (ou qualquer robô) grava o arquivo ofertas.json ao lado deste index.html.
+   O site lê esse arquivo ao abrir e confere de novo a cada 5 minutos.
+   Se o arquivo não existir ou vier com erro, o site segue com as ofertas que já tem. */
+/* 1º o n8n (atualizado pelo robô); se ele falhar, o arquivo ofertas.json ao lado do site */
+const FONTES=['https://gauchinhodapromo.app.n8n.cloud/webhook/gauchinho/ofertas','ofertas.json'];let automatico=false,assinatura='',autoQuando=0;
+async function buscarFonte(){for(const u of FONTES){try{const r=await fetch(u+(u.includes('?')?'&':'?')+'v='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)continue;const x=normaliza(await r.json());if(x&&(x.produtos.length||x.cupons.length))return x}catch(e){}}return null}
+const dataOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
+function normaliza(x){
+  if(!x||!Array.isArray(x.produtos))return null;
+  const agora=Date.now();let mx=0;
+  const prods=x.produtos.filter(p=>p&&p.nome&&p.link&&STORES[p.loja]&&+p.de>0&&+p.por>0).map((p,i)=>{
+    const at=Date.parse(p.atualizado)||+p.atualizado||Date.parse(x.atualizado)||agora;
+    const o={id:String(p.id||('auto-'+i)),loja:p.loja,cat:CATS[p.cat]?p.cat:'outros',nome:String(p.nome).slice(0,160),link:String(p.link),
+      de:r2(+p.de),por:r2(+p.por),obs:p.obs?String(p.obs).slice(0,80):'',foto:p.foto?String(p.foto):'',destaque:!!p.destaque,
+      ate:dataOk(p.ate),acabou:!!p.acabou,n:Math.floor(+p.n)||0,t:+p.t||at,atualizado:at};
+    if(o.n>mx)mx=o.n;return o});
+  prods.forEach(p=>{if(!p.n)p.n=++mx});
+  const cups=(Array.isArray(x.cupons)?x.cupons:[]).filter(c=>c&&c.codigo&&STORES[c.loja]&&+c.valor>0).map((c,i)=>({
+    id:String(c.id||('cupom-'+i)),codigo:String(c.codigo).toUpperCase().slice(0,40),loja:c.loja,tipo:c.tipo==='valor'?'valor':'pct',
+    valor:+c.valor,minimo:Math.max(0,+c.minimo||0),teto:Math.max(0,+c.teto||0),cats:Array.isArray(c.cats)?c.cats.filter(k=>CATS[k]):[],
+    validade:dataOk(c.validade),desc:c.desc?String(c.desc).slice(0,120):''}));
+  return {produtos:prods,cupons:cups,config:x.config&&typeof x.config==='object'?x.config:null,quando:Date.parse(x.atualizado)||0}}
+function autoAviso(){const a=$('autoInfo');if(!a)return;a.innerHTML=automatico?`<div class="banner"><span>As ofertas estão entrando sozinhas pelo <b>n8n</b> (tabela gauchinho_ofertas)${autoQuando?` (atualizado ${esc(quando(autoQuando))})`:''}. O que você mudar aqui no painel vale só neste navegador. Para mudar o site de verdade, mude a tabela no n8n.</span></div>`:''}
+async function carregarAuto(){
+  if(document.hidden&&automatico)return;
+  try{const x=await buscarFonte();if(!x)return;
+    const sig=JSON.stringify([x.produtos,x.cupons,x.config]);if(sig===assinatura)return;
+    const primeira=!automatico;assinatura=sig;automatico=true;autoQuando=x.quando;
+    D.produtos=x.produtos;D.cupons=x.cupons;if(x.config)D.config={...D.config,...x.config};
+    if(cupF&&!D.cupons.some(c=>c.id===cupF))cupF=null;
+    render();autoAviso();if(primeira&&/^#oferta-/.test(location.hash))route()}
+  catch(e){}}
+setInterval(carregarAuto,5*60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregarAuto()});
+
+route();updTab();prevC();render();showGate(gateOn);
+carregarAuto();
+}
+</script>
+</body>
+</html>
