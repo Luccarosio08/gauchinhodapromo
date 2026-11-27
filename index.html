@@ -441,7 +441,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
       <a href="#ofertas" data-v="ofertas">Ofertas</a>
       <a href="#cupons" data-v="cupons">Cupons</a>
       <a href="#conta" data-v="conta"><span id="contaTab">Meu Perfil</span><span class="n" id="ecoCount" hidden></span></a>
-      <a href="#painel" data-v="painel">Painel</a>
+      <a href="#painel" data-v="painel" id="lnkPainel" hidden style="display:none">Painel</a>
     </div>
     <div class="tacts">
       <button type="button" class="tbusca" id="btnBusca" aria-label="Buscar ofertas" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -534,6 +534,14 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 
   <section class="view band" id="v-painel"><div class="wrap">
     <h2 class="h2">Painel do Gauchinho</h2>
+    <form class="box" id="painelLogin" hidden style="max-width:420px">
+      <p class="note" style="margin:0">Área só do dono do site. Digite a senha do painel.</p>
+      <label>Senha do painel<input class="inp" name="chave" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="plErr" role="alert"></p>
+      <button class="btn go" type="submit">Entrar no painel</button>
+    </form>
+    <div id="painelConteudo" hidden>
+    <div style="display:flex;justify-content:flex-end;margin:-6px 0 8px"><button class="mini" type="button" id="painelSair">Sair do painel neste aparelho</button></div>
     <p class="note" style="margin:0 0 20px">Cadastre as ofertas e cupons à mão. O site escolhe sozinho o melhor cupom para cada oferta, de acordo com a loja, a categoria e a compra mínima.</p>
     <div id="autoInfo"></div>
     <div class="adm">
@@ -614,6 +622,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
           </div>
         </details>
       </div>
+    </div>
     </div>
   </div></section>
 </main>
@@ -928,6 +937,7 @@ function route(){let v=location.hash.slice(1);if(v==='economia')v='conta';
   $('privBack').innerHTML=privBack?`<button class="back" type="button" data-open="${privBack}">← Voltar ao cadastro</button>`:'';
   if(v==='privacidade')window.scrollTo(0,$('v-privacidade').getBoundingClientRect().top+scrollY-56);
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  if(v==='painel')mostrarPainel();
   if(v==='conta'&&user){save(ecoKey()+':visto',Date.now());const n=$('ecoCount');n.hidden=true}
   const hero=document.querySelector('.hero2'),semHero=v==='conta';if(hero)hero.hidden=semHero;if(semHero&&!gateOn){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));setTimeout(()=>window.scrollTo(0,0),30)}
   document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
@@ -955,14 +965,14 @@ document.addEventListener('click',e=>{
   else if(d.copy){const c=d.copy;navigator.clipboard?.writeText(c).then(()=>toast('Cupom '+c+' copiado')).catch(()=>toast('Copie o código: '+c))}
   else if(d.vercup){cupF=d.vercup;filtro='all';$('floja').value='all';location.hash='ofertas';renderGrid()}
   else if(b.hasAttribute('data-clearcup')){cupF=null;renderGrid()}
-  else if(d.dest){const p=D.produtos.find(x=>x.id===d.dest);if(!p)return;p.destaque=!p.destaque;persist();toast(p.destaque?'Oferta em destaque: aparece primeiro no site':'Destaque removido')}
+  else if(d.dest){const p=D.produtos.find(x=>x.id===d.dest);if(!p)return;p.destaque=!p.destaque;persist();mandar([{tipo:'editar',oferta_id:p.id,campos:{destaque:p.destaque}}],null,p.destaque?'Oferta em destaque para todo mundo':'Destaque removido para todo mundo')}
   else if(d.dup){const o=D.produtos.find(x=>x.id===d.dup);if(!o)return;const n=Math.max(0,...D.produtos.map(x=>+x.n||0))+1;
-    const c={...structuredClone(o),id:uid(),n,nome:o.nome+' (cópia)',t:Date.now(),atualizado:Date.now(),acabou:false,destaque:false};D.produtos.push(c);persist();
+    const c={...structuredClone(o),id:uid(),_novo:true,n,nome:o.nome+' (cópia)',t:Date.now(),atualizado:Date.now(),acabou:false,destaque:false};D.produtos.push(c);persist();
     const b2=document.querySelector(`[data-ep="${c.id}"]`);if(b2)b2.click();toast(`Cópia criada como Nº ${n}. Ajuste e salve`)}
-  else if(d.ok){const p=D.produtos.find(x=>x.id===d.ok);if(!p)return;p.atualizado=Date.now();persist();toast('Preço marcado como conferido agora')}
-  else if(d.ac){const p=D.produtos.find(x=>x.id===d.ac);if(!p)return;p.acabou=!p.acabou;if(!p.acabou)p.atualizado=Date.now();persist();toast(p.acabou?'Oferta tirada do ar':'Oferta de volta no ar')}
-  else if(d.dp){D.produtos=D.produtos.filter(p=>p.id!==d.dp);persist();toast('Oferta excluída')}
-  else if(d.dc){D.cupons=D.cupons.filter(c=>c.id!==d.dc);if(cupF===d.dc)cupF=null;persist();toast('Cupom excluído')}
+  else if(d.ok){const p=D.produtos.find(x=>x.id===d.ok);if(!p)return;p.atualizado=Date.now();persist();mandar([{tipo:'renovar',oferta_id:p.id}],null,'Preço conferido: a oferta ganhou mais 2,5 dias')}
+  else if(d.ac){const p=D.produtos.find(x=>x.id===d.ac);if(!p)return;p.acabou=!p.acabou;if(!p.acabou)p.atualizado=Date.now();persist();mandar([{tipo:p.acabou?'tirar':'voltar',oferta_id:p.id}],null,p.acabou?'Oferta tirada do ar para todo mundo':'Oferta de volta no ar para todo mundo')}
+  else if(d.dp){const ex=D.produtos.find(p=>p.id===d.dp);D.produtos=D.produtos.filter(p=>p.id!==d.dp);persist();if(ex&&!ex._novo)mandar([{tipo:'tirar',oferta_id:d.dp}],null,'Oferta excluída para todo mundo')}
+  else if(d.dc){const cc=D.cupons.find(c=>c.id===d.dc);D.cupons=D.cupons.filter(c=>c.id!==d.dc);if(cupF===d.dc)cupF=null;persist();if(cc)mandar([{tipo:'cupom_tirar',codigo:cc.codigo}],null,'Cupom excluído para todo mundo')}
   else if(d.ep){const p=D.produtos.find(x=>x.id===d.ep);if(!p)return;editP=p.id;fotoTmp=null;
     fp.nome.value=p.nome;fp.link.value=p.link;fp.loja.value=p.loja;fp.cat.value=p.cat||'outros';fp.de.value=decStr(p.de);fp.por.value=decStr(p.por);fp.obs.value=p.obs||'';fp.ate.value=p.ate||'';catManual=true;lojaManual=true;$('fpAuto').textContent='';
     $('fpTitle').textContent='Editar oferta';$('fpBtn').textContent='Salvar alterações';$('fpCancel').hidden=false;prevP();fp.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -1079,8 +1089,12 @@ $('fpCancel').addEventListener('click',resetP);
 fp.addEventListener('submit',e=>{e.preventDefault();const de=num(fp.de.value),por=num(fp.por.value);
   if(!(de>0)||!(por>=0)||por>=de){toast('Confira os preços');return}
   const base={nome:fp.nome.value.trim(),link:fp.link.value.trim(),loja:fp.loja.value,cat:fp.cat.value,de,por,obs:fp.obs.value.trim(),ate:fp.ate.value,atualizado:Date.now(),acabou:false};
-  if(editP){const p=D.produtos.find(x=>x.id===editP);Object.assign(p,base);if(fotoTmp)p.foto=fotoTmp;toast('Oferta atualizada')}
-  else{const n=Math.max(0,...D.produtos.map(x=>+x.n||0))+1;D.produtos.push({id:uid(),...base,n,foto:fotoTmp||'',t:Date.now()});toast(`Oferta Nº ${n} publicada`)}
+  const campos={nome:base.nome,link:base.link,loja:base.loja,cat:base.cat,de,por,obs:base.obs,ate:base.ate},fotos=[];
+  if(fotoTmp&&/^data:image\//.test(fotoTmp)){const nome='f-'+Date.now().toString(36)+'.jpg';fotos.push({nome,base64:fotoTmp.split(',')[1]});campos.foto=nome}
+  else if(fotoTmp&&/^https:\/\//.test(fotoTmp))campos.foto=fotoTmp;
+  const pe=editP&&D.produtos.find(x=>x.id===editP);
+  if(pe&&!pe._novo){Object.assign(pe,base);if(fotoTmp)pe.foto=fotoTmp;mandar([{tipo:'editar',oferta_id:pe.id,campos},{tipo:'renovar',oferta_id:pe.id}],fotos,'Oferta atualizada para todo mundo')}
+  else{if(pe)D.produtos=D.produtos.filter(x=>x.id!==pe.id);if(!campos.foto)campos.foto='';const n=Math.max(0,...D.produtos.map(x=>+x.n||0))+1;D.produtos.push({id:uid(),_novo:true,...base,n,foto:fotoTmp||'',t:Date.now()});mandar([{tipo:'adicionar',campos}],fotos,'Oferta nova publicada para todo mundo')}
   resetP();persist()});
 
 /* formulário de cupom */
@@ -1097,12 +1111,13 @@ fc.addEventListener('submit',e=>{e.preventDefault();const c=readC();
   if(!c.codigo){toast('Digite o código do cupom');return}
   if(!(c.valor>0)||(c.tipo==='pct'&&c.valor>=100)){toast('Confira o valor do desconto');return}
   if(c.tipo==='valor')c.teto=0;
-  if(editC){Object.assign(D.cupons.find(x=>x.id===editC),c);toast('Cupom atualizado')}else{D.cupons.push({id:uid(),...c});toast('Cupom adicionado')}
+  let antigo='';if(editC){const ce=D.cupons.find(x=>x.id===editC);antigo=ce?ce.codigo:'';Object.assign(ce,c)}else D.cupons.push({id:uid(),...c});
+  mandar([{tipo:'cupom_salvar',campos:c,codigo_antigo:antigo}],null,editC?'Cupom atualizado para todo mundo':'Cupom adicionado para todo mundo');
   resetC();persist()});
 
 $('fs').addEventListener('submit',e=>{e.preventDefault();const f=$('fs'),em=f.email.value.trim();
   if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){toast('Confira o e-mail de contato');return}
-  D.config={insta:handle(f.insta.value),tiktok:handle(f.tiktok.value),email:em};f.querySelector('button').focus();persist();toast('Dados do site salvos')});
+  D.config={insta:handle(f.insta.value),tiktok:handle(f.tiktok.value),email:em};f.querySelector('button').focus();persist();mandar([{tipo:'config',campos:D.config}],null,'Dados do site salvos para todo mundo')});
 /* backup */
 $('bkCopy').addEventListener('click',()=>{const t=JSON.stringify(D);$('bk').value=t;navigator.clipboard?.writeText(t).then(()=>toast('Dados copiados')).catch(()=>toast('Selecione o texto e copie'))});
 $('bkLoad').addEventListener('click',()=>{try{const x=JSON.parse($('bk').value);if(!Array.isArray(x.produtos)||!Array.isArray(x.cupons))throw 0;D=x;persist();toast('Dados importados')}catch(e){toast('Backup inválido')}});
@@ -1131,7 +1146,7 @@ function normaliza(x){
     valor:+c.valor,minimo:Math.max(0,+c.minimo||0),teto:Math.max(0,+c.teto||0),cats:Array.isArray(c.cats)?c.cats.filter(k=>CATS[k]):[],
     validade:dataOk(c.validade),desc:c.desc?String(c.desc).slice(0,120):''}));
   return {produtos:prods,cupons:cups,config:x.config&&typeof x.config==='object'?x.config:null,quando:Date.parse(x.atualizado)||0}}
-function autoAviso(){const a=$('autoInfo');if(!a)return;a.innerHTML=automatico?`<div class="banner"><span>As ofertas estão entrando sozinhas pelo <b>n8n</b> (tabela gauchinho_ofertas)${autoQuando?` (atualizado ${esc(quando(autoQuando))})`:''}. O que você mudar aqui no painel vale só neste navegador. Para mudar o site de verdade, mude a tabela no n8n.</span></div>`:''}
+function autoAviso(){const a=$('autoInfo');if(!a)return;a.innerHTML=automatico?`<div class="banner"><span>As ofertas estão entrando sozinhas pelo <b>n8n</b> (tabela gauchinho_ofertas)${autoQuando?` (atualizado ${esc(quando(autoQuando))})`:''}. O que você mudar aqui no painel vale para todo mundo em cerca de 1 minuto.</span></div>`:''}
 async function carregarAuto(){
   if(document.hidden&&automatico)return;
   try{const x=await buscarFonte();if(!x)return;
@@ -1144,6 +1159,25 @@ async function carregarAuto(){
 setInterval(carregarAuto,5*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregarAuto()});
 
+/* ===== painel protegido: só abre com a senha, e as mudanças valem para todo mundo ===== */
+const PAINEL_URL='https://gauchinhodapromo.app.n8n.cloud/webhook/gauchinho-painel',PKEY='gauchinho-painel-chave';
+let chave='';try{chave=localStorage.getItem(PKEY)||''}catch(e){}
+function mostrarPainel(){$('lnkPainel').hidden=!chave;$('lnkPainel').style.display=chave?'':'none';$('painelLogin').hidden=!!chave;$('painelConteudo').hidden=!chave}
+async function enviar(body){const r=await fetch(PAINEL_URL,{method:'POST',headers:{'content-type':'application/json','X-Painel-Chave':chave},body:JSON.stringify(body)});
+  if(r.status===401||r.status===403)throw new Error('senha');
+  if(!r.ok){let t='';try{const j=await r.json();t=j.message||''}catch(e){}throw new Error(t||('erro '+r.status))}
+  return r.json().catch(()=>({}))}
+function sairPainel(){chave='';try{localStorage.removeItem(PKEY)}catch(e){}mostrarPainel()}
+async function mandar(acoes,fotos,msg){toast('Enviando...');
+  try{await enviar({acoes,fotos:fotos||[]});toast((msg||'Feito')+' (aparece em cerca de 1 minuto)');setTimeout(()=>{assinatura='';carregarAuto()},70000)}
+  catch(e){if(e.message==='senha'){sairPainel();toast('Senha do painel errada ou trocada. Entre de novo.')}else toast('Não deu certo: '+e.message);assinatura='';carregarAuto()}}
+$('painelLogin').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=f.chave.value.trim();if(!v)return;$('plErr').textContent='';
+  const b=f.querySelector('button');b.disabled=true;chave=v;
+  try{await enviar({ping:true});try{localStorage.setItem(PKEY,v)}catch(e){}f.reset();mostrarPainel();toast('Painel liberado neste aparelho')}
+  catch(err){chave='';$('plErr').textContent=err.message==='senha'?'Senha errada.':'Não consegui conferir a senha agora. Tente de novo.'}
+  finally{b.disabled=false}});
+$('painelSair').addEventListener('click',()=>{sairPainel();location.hash='ofertas';toast('Painel fechado neste aparelho')});
+mostrarPainel();
 route();updTab();prevC();render();showGate(gateOn);
 carregarAuto();
 }
