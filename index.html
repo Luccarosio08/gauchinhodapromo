@@ -679,6 +679,7 @@ const SB_URL='https://wzafumvekhyaylkzzrut.supabase.co',SB_KEY='eyJhbGciOiJIUzI1
 const veioDoEmail=/(access_token|error_description)=/.test(location.hash),erroDoEmail=/error_description=/.test(location.hash);
 let SB=null;try{if(window.supabase&&/^https:\/\/[\w-]+\.supabase\.co$/.test(SB_URL))SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}})}catch(e){SB=null}
 let C={},user=null,isAdmin=false,emailUser='';
+let carregandoConta=false;try{carregandoConta=!!SB&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){}
 const ecoKey=()=>ECO+(user?':'+user:'');
 let E={};try{localStorage.removeItem(ECO);localStorage.removeItem(CONTAS);localStorage.removeItem(SES)}catch(e){}
 let filtro='all',cupF=null,editP=null,editC=null,fotoTmp=null;
@@ -850,6 +851,7 @@ function renderConta(){
     <div class="or"><span>ou</span></div>
     <button class="btn ghost big" type="button" data-guest>Continuar como convidado</button>
     <p class="note" style="margin:10px 0 0">Como convidado você vê todas as ofertas e cupons, mas não consegue registrar nem ver a sua economia. Para isso, é só criar sua conta.</p>`;return}
+  if(!user&&carregandoConta&&!gateOn){box.innerHTML=`<div class="auth"><h2 class="h2">Meu Perfil</h2><p class="note" style="margin:12px 0">Entrando na sua conta...</p></div>`;return}
   if(!user&&!gateOn){box.innerHTML=`<div class="auth"><h2 class="h2">Meu Perfil</h2>
     <div class="guest" style="margin:12px 0 18px"><b style="color:inherit">Você está como convidado.</b> Crie sua conta para registrar as suas compras e ver quanto você já economizou. Se já tem conta, é só entrar.</div>
     <div style="display:grid;gap:10px;max-width:420px"><button class="btn go big" type="button" data-open="criar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Criar conta</button><button class="btn ghost big" type="button" data-open="entrar">Entrar</button></div></div>`;return}
@@ -904,7 +906,7 @@ function renderConta(){
     ${delAsk?`<div class="ask" role="alert"><b>Excluir a conta e toda a economia guardada?</b><p class="note" style="margin:4px 0 10px">Isso não pode ser desfeito.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger" type="button" data-delok>Sim, excluir</button><button class="btn ghost" type="button" data-delno>Cancelar</button></div></div>`:''}`;
 }
-async function carregarConta(u){user=u.id;emailUser=u.email||'';
+async function carregarConta(u){carregandoConta=false;user=u.id;emailUser=u.email||'';
   let perfil=null;try{const r=await SB.from('perfis').select('nome,foto,criado').eq('id',u.id).maybeSingle();perfil=r.data}catch(e){}
   if(!perfil)perfil={nome:(u.user_metadata&&u.user_metadata.nome)||emailUser.split('@')[0],foto:'',criado:u.created_at};
   const pend=load('gauchinho-foto-pendente',null);
@@ -1222,11 +1224,12 @@ async function mandar(acoes,fotos,msg){toast('Enviando...');
   try{await enviar({acoes,fotos:fotos||[]});toast((msg||'Feito')+' (aparece em cerca de 1 minuto)');setTimeout(()=>{assinatura='';carregarAuto()},70000)}
   catch(e){toast(e.message==='login'?'Sua sessão de administrador venceu. Entre de novo.':'Não deu certo: '+e.message);assinatura='';carregarAuto()}}
 /* login: reage a entrar, sair, link de confirmação e link de senha nova */
-if(SB){SB.auth.onAuthStateChange((ev,ses)=>{setTimeout(async()=>{
+if(SB){SB.auth.onAuthStateChange((ev,ses)=>{setTimeout(async()=>{try{
   if(ev==='PASSWORD_RECOVERY'){recup=false;verif={modo:'senha',email:(ses&&ses.user&&ses.user.email)||'',link:true,envio:Date.now()};if(ses&&ses.user&&ses.user.id!==user)await carregarConta(ses.user);user=null;location.hash='conta';renderConta();return}
   if(verif&&verif.link)return;
   if(ses&&ses.user){if(ses.user.id!==user){await carregarConta(ses.user);if(veioDoEmail&&ev!=='TOKEN_REFRESHED'){location.hash='conta';toast('E-mail confirmado! Bem-vindo ao Gauchinho!')}}}
-  else if(user)limparConta()},0)})}
+  else if(user)limparConta()}finally{if(carregandoConta&&(ev==='INITIAL_SESSION'||ev==='SIGNED_OUT')){carregandoConta=false;if(!user)renderConta()}}},0)})}
+if(carregandoConta)setTimeout(()=>{if(carregandoConta){carregandoConta=false;if(!user)renderConta()}},6000);
 if(erroDoEmail)setTimeout(()=>{toast('Esse link do e-mail venceu ou já foi usado. Entre ou peça outro.');location.hash='conta'},400);
 if(!SB)setTimeout(()=>{if(location.hash==='#conta')toast('As contas estão fora do ar agora. As ofertas continuam funcionando.')},800);
 mostrarPainel();
