@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gauchinho da Promo | Ofertas e cupons do dia</title>
 <meta name="description" content="Promoções do dia do Mercado Livre, da Amazon e da Shopee, escolhidas por desconto, nota e vendas, com o cupom certo já aplicado no preço. Atualizado todo dia, tchê!">
-<link rel="canonical" href="https://gauchinhodapromo.vercel.app/">
+<link rel="canonical" href="https://www.gauchinhodapromo.com.br/">
 <meta name="theme-color" content="#062e1a">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://gauchinhodapromo.vercel.app/">
+<meta property="og:url" content="https://www.gauchinhodapromo.com.br/">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Gauchinho da Promo">
 <meta property="og:title" content="Gauchinho da Promo: só promoção boa aqui!">
 <meta property="og:description" content="Ofertas do Mercado Livre, da Amazon e da Shopee com os cupons certos já aplicados no preço.">
-<meta property="og:image" content="https://gauchinhodapromo.vercel.app/og-gauchinho.jpg">
+<meta property="og:image" content="https://www.gauchinhodapromo.com.br/og-gauchinho.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,6 +158,9 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
 th{font-size:14px;color:var(--mute)}
 td.num,th.num{text-align:right;white-space:nowrap}
 .auth{max-width:520px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border:1px solid var(--line,rgba(127,127,127,.35));border-radius:14px;background:#fff;color:#1f1f1f;font:inherit;font-weight:800;cursor:pointer;transition:box-shadow .15s,transform .1s}
+.gbtn:hover{box-shadow:0 2px 8px rgba(0,0,0,.18)}.gbtn:active{transform:scale(.98)}.gbtn:focus-visible{outline:3px solid #4285F4;outline-offset:2px}.gbtn:disabled{opacity:.7;cursor:wait}
+.ou{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mute);font-size:13px}.ou::before,.ou::after{content:"";flex:1;height:1px;background:currentColor;opacity:.35}
 .seg{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin:16px 0}
 .seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:800}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -430,7 +433,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 button,a,label,summary{touch-action:manipulation}
 .gate{overscroll-behavior:contain}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://gauchinhodapromo.vercel.app/#site", "url": "https://gauchinhodapromo.vercel.app/", "name": "Gauchinho da Promo", "inLanguage": "pt-BR", "description": "Ofertas e cupons do dia do Mercado Livre, da Amazon e da Shopee."}, {"@type": "Organization", "@id": "https://gauchinhodapromo.vercel.app/#org", "name": "Gauchinho da Promo", "url": "https://gauchinhodapromo.vercel.app/", "logo": "https://gauchinhodapromo.vercel.app/logo-gauchinho.webp", "sameAs": ["https://t.me/gauchinhodapromo"]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://www.gauchinhodapromo.com.br/#site", "url": "https://www.gauchinhodapromo.com.br/", "name": "Gauchinho da Promo", "inLanguage": "pt-BR", "description": "Ofertas e cupons do dia do Mercado Livre, da Amazon e da Shopee."}, {"@type": "Organization", "@id": "https://www.gauchinhodapromo.com.br/#org", "name": "Gauchinho da Promo", "url": "https://www.gauchinhodapromo.com.br/", "logo": "https://www.gauchinhodapromo.com.br/logo-gauchinho.webp", "sameAs": ["https://t.me/gauchinhodapromo"]}]}</script>
 </head>
 <body>
 <a class="pular" href="#ofertas">Pular para as ofertas</a>
@@ -896,6 +899,9 @@ function renderConta(){
     box.innerHTML=(gateOn?'<button class="back" type="button" data-gstep="escolha">← Voltar</button>':'')+`<div class="auth"><h2 class="h2">${cr?'Crie sua conta':'Entrar na conta'}</h2>
     <p class="note" style="margin:0">Com uma conta, sua economia fica guardada no seu perfil e aparece em qualquer aparelho em que você entrar.</p>
     <div class="seg"><button type="button" data-am="criar" aria-pressed="${cr}">Criar conta</button><button type="button" data-am="entrar" aria-pressed="${!cr}">Entrar</button></div>
+    <button type="button" class="gbtn" data-google><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar com o Google</button>
+    <p class="note" style="margin:8px 0 0;text-align:center">${cr?'Ao continuar com o Google, você aceita a <a href="#privacidade" data-priv>Política de privacidade</a>.':'Criou a conta com o Google? Entre por aqui.'}</p>
+    <div class="ou"><span>ou com e-mail e senha</span></div>
     <form class="box" id="fa" novalidate>
       ${cr?pickFoto(null)+`<label>Nome da conta<input class="inp" name="nome" maxlength="40" autocomplete="nickname"></label>`:''}
       <label>E-mail<input class="inp" name="email" type="email" autocomplete="email"></label>
@@ -925,7 +931,7 @@ function renderConta(){
 }
 async function carregarConta(u){carregandoConta=false;user=u.id;emailUser=u.email||'';
   let perfil=null;try{const r=await SB.from('perfis').select('nome,foto,criado').eq('id',u.id).maybeSingle();perfil=r.data}catch(e){}
-  if(!perfil)perfil={nome:(u.user_metadata&&u.user_metadata.nome)||emailUser.split('@')[0],foto:'',criado:u.created_at};
+  if(!perfil)perfil={nome:String((u.user_metadata&&(u.user_metadata.nome||u.user_metadata.full_name||u.user_metadata.name))||emailUser.split('@')[0]).slice(0,40),foto:'',criado:u.created_at};
   const pend=load('gauchinho-foto-pendente',null);
   if(pend&&pend.email===emailUser&&!perfil.foto&&/^data:image\/jpeg;base64,/.test(pend.foto||'')){try{const r=await SB.from('perfis').update({foto:pend.foto}).eq('id',u.id);if(!r.error)perfil.foto=pend.foto}catch(e){}}
   if(pend)try{localStorage.removeItem('gauchinho-foto-pendente')}catch(e){}
@@ -1029,6 +1035,10 @@ document.addEventListener('click',e=>{
     fc.codigo.value=c.codigo;fc.loja.value=c.loja;fc.tipo.value=c.tipo||'pct';fc.valor.value=decStr(c.valor);fc.minimo.value=decStr(c.minimo);fc.teto.value=decStr(c.teto);
     fc.validade.value=c.validade||'';fc.desc.value=c.desc||'';fc.querySelectorAll('[name=cats]').forEach(i=>i.checked=(c.cats||[]).includes(i.value));
     $('fcTitle').textContent='Editar cupom';$('fcBtn').textContent='Salvar alterações';$('fcCancel').hidden=false;prevC();fc.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(b.hasAttribute('data-google')){if(!SB)return toast('Não consegui conectar agora. Tente de novo.');
+    if(NO_APP)return toast('O Google não deixa entrar por dentro do app. Toque em ⋯ e escolha "Abrir no navegador".');
+    b.disabled=true;b.lastChild.textContent='Abrindo o Google…';
+    SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}}).then(({error})=>{if(error){b.disabled=false;b.lastChild.textContent='Continuar com o Google';toast('Não consegui abrir o Google. Tente de novo.')}})}
   else if(d.am){authMode=d.am;contaFoto=null;verif=null;recup=false;renderConta()}
   else if(d.gstep){verif=null;recup=false;if(d.gstep==='escolha')gateStep='escolha';else{authMode=d.gstep;gateStep='form'}contaFoto=null;renderConta();$('gate').scrollTop=0}
   else if(b.hasAttribute('data-reenviar')){if(!verif||!SB||Date.now()-verif.envio<COD_ESPERA*1000)return;const v=verif;

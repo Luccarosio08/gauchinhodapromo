@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://gauchinhodapromo.vercel.app/sitemap.xml
+Sitemap: https://www.gauchinhodapromo.com.br/sitemap.xml
