@@ -575,6 +575,8 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
       <div>
         <form class="box" id="fc">
           <h3 style="font-size:22px" id="fcTitle">Novo cupom</h3>
+          <label>Colar cupom <span class="note" style="font-weight:400">(cole a mensagem inteira do WhatsApp, Instagram ou e-mail)</span><textarea class="inp" id="fcColar" rows="3" maxlength="1500" placeholder="Ex.: Cupom SHOPEE15 – 15% OFF em compras acima de R$ 79, limite de R$ 30, válido até 30/11"></textarea></label>
+          <button class="btn ghost" type="button" id="fcLer">Preencher com o texto colado</button>
           <div class="two">
             <label>Código<input class="inp" name="codigo" required maxlength="40" style="text-transform:uppercase"></label>
             <label>Loja<select class="inp" name="loja"></select></label>
@@ -680,6 +682,10 @@ const veioDoEmail=/(access_token|error_description)=/.test(location.hash),erroDo
 let armazenamentoOk=true;try{localStorage.setItem('gauchinho-teste','1');localStorage.removeItem('gauchinho-teste')}catch(e){armazenamentoOk=false}
 let SB=null;try{if(window.supabase&&/^https:\/\/[\w-]+\.supabase\.co$/.test(SB_URL))SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storage:armazenamentoOk?window.localStorage:undefined}})}catch(e){SB=null}
 let C={},user=null,isAdmin=false,emailUser='';
+const NO_APP=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Bytedance|Line\//i.test(navigator.userAgent||'');
+const dicaNavegador=()=>NO_APP
+  ?`<div class="guest" role="note" style="margin-top:14px"><b style="color:inherit">Para continuar logado:</b> você abriu o site dentro de um app (Instagram, Facebook ou TikTok), que esquece o login. Toque nos três pontinhos (⋯) no canto de cima e escolha <b style="color:inherit">"Abrir no navegador"</b>.</div>`
+  :`<p class="note" style="margin:14px 0 0">Abriu por um link do WhatsApp? Toque em <b style="color:inherit">"Abrir no Safari"</b> (ícone da bússola) ou <b style="color:inherit">"Abrir no Chrome"</b> para o seu login ficar salvo.</p>`;
 const AVISO_LOGIN='Este navegador não está deixando o site guardar o seu login, então você sai da conta ao recarregar. No iPhone: Ajustes → Apps → Safari → desligue "Bloquear Todos os Cookies". Em aba privada o login também não fica salvo.';
 let carregandoConta=false;try{carregandoConta=!!SB&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){}
 const ecoKey=()=>ECO+(user?':'+user:'');
@@ -891,7 +897,7 @@ function renderConta(){
       <p class="err" id="faErr" role="alert"></p>
       <button class="btn go" type="submit">${cr?'Criar conta':'Entrar'}</button>
       ${cr?'':'<p class="note" style="margin:0;text-align:center">Esqueceu a senha? Fale com a gente pelo contato no rodapé do site.</p>'}
-    </form></div>`+(gateOn?'<div class="or"><span>ou</span></div><button class="btn ghost" type="button" data-guest>Continuar como convidado</button>':'');return}
+    </form>${dicaNavegador()}</div>`+(gateOn?'<div class="or"><span>ou</span></div><button class="btn ghost" type="button" data-guest>Continuar como convidado</button>':'');return}
   const u=C[user];
   if(editing){box.innerHTML=`<div class="auth"><h2 class="h2" style="margin-bottom:16px">Editar perfil</h2>
     <form class="box" id="fe" novalidate>${pickFoto(u)}
@@ -1158,7 +1164,38 @@ function prevC(){$('valLbl').textContent=fc.tipo.value==='valor'?'Desconto (R$)'
   const c=readC();if(!(c.valor>0)){$('fcPrev').textContent='';return}
   const n=D.produtos.filter(p=>vale(c,p)).length;$('fcPrev').textContent=`${descTxt({...c,desc:''})} · ${regras(c).slice(1).join(' · ')} · vale em ${n} oferta${n===1?'':'s'} agora`}
 fc.addEventListener('input',prevC);fc.addEventListener('change',prevC);
-function resetC(){fc.reset();editC=null;$('fcTitle').textContent='Novo cupom';$('fcBtn').textContent='Adicionar cupom';$('fcCancel').hidden=true;prevC()}
+/* colar cupom: lê a mensagem e preenche o formulário (a pessoa confere antes de salvar) */
+function lerCupomTexto(t){const x=String(t||'').replace(/\s+/g,' ').trim(),r={};const sa=semAc(x);
+  const dinheiro=v=>{let z=String(v).replace(/\s/g,'');if(/^\d{1,3}(\.\d{3})+$/.test(z))z=z.replace(/\./g,'');return num(z)};
+  const ruim=/^(de|do|da|dos|das|com|para|pra|no|na|em|o|a|off|desconto|valido|válido|aqui|abaixo|shopee|amazon|mercado|livre|meli|ml|frete|gratis|grátis|cupom|codigo|código)$/i;
+  const cands=[...x.matchAll(/(?:cupom|c[oó]digo|code|use|usa|insira)\s*(?:de desconto)?\s*[:\-–]?\s*["'“”]?([A-Za-z0-9][A-Za-z0-9_-]{2,29})/gi)].map(k=>k[1]).filter(c=>!ruim.test(c));
+  let m=null;const comNum=cands.find(c=>/\d/.test(c)&&/[a-z]/i.test(c));if(comNum||cands[0])r.codigo=(comNum||cands[0]).toUpperCase();
+  if(!r.codigo){m=x.match(/\b(?=[A-Z0-9_-]*[A-Z])(?=[A-Z0-9_-]*\d)[A-Z0-9_-]{4,30}\b/);if(m)r.codigo=m[0]}
+  if(!r.codigo){m=x.match(/\b[A-Z]{5,30}\b/);if(m&&!/^(SHOPEE|AMAZON|MERCADO|LIVRE|FRETE|GRATIS|CUPOM|OFERTA)$/.test(m[0]))r.codigo=m[0]}
+  if(/shopee|shp\.ee/.test(sa))r.loja='sh';else if(/amazon|amzn/.test(sa))r.loja='amz';else if(/mercado ?livre|\bmeli\b|mercadoli/.test(sa))r.loja='ml';
+  m=x.match(/(\d{1,2}(?:[.,]\d)?)\s*%/);
+  const mv=x.match(/R\$\s*([\d.]+(?:,\d{1,2})?)\s*(?:de\s*)?(?:off|desconto)/i)||x.match(/(?:desconto|off)\s*de\s*R\$\s*([\d.]+(?:,\d{1,2})?)/i);
+  if(m){r.tipo='pct';r.valor=dinheiro(m[1])}else if(mv){r.tipo='valor';r.valor=dinheiro(mv[1])}
+  m=x.match(/(?:acima\s*de|a\s*partir\s*de|m[ií]nim[oa](?:\s*de)?|min\.?|compras?\s*(?:de|acima)\s*(?:de)?)\s*:?\s*R\$\s*([\d.]+(?:,\d{1,2})?)/i);if(m)r.minimo=dinheiro(m[1]);
+  m=x.match(/(?:limite(?:\s*de)?|m[aá]xim[oa](?:\s*de)?|at[eé])\s*:?\s*R\$\s*([\d.]+(?:,\d{1,2})?)/i);if(m&&r.tipo==='pct')r.teto=dinheiro(m[1]);
+  m=x.match(/(?:at[eé]|validade|v[aá]lid[oa]\s*(?:at[eé])?|expira(?:\s*em)?|vence(?:\s*em)?)\s*:?\s*(?:o\s*dia\s*)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/i);
+  if(m){const h=new Date();let a=m[3]?+m[3]:h.getFullYear();if(a<100)a+=2000;const d=new Date(a,+m[2]-1,+m[1]);if(!m[3]&&d<new Date(h.getFullYear(),h.getMonth(),h.getDate()-1))d.setFullYear(a+1);
+    if(!isNaN(d))r.validade=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+  const cats=[];PALAVRAS.forEach(([c,re])=>{if(re.test(sa)&&!cats.includes(c))cats.push(c)});if(cats.length&&cats.length<=3)r.cats=cats;
+  return r}
+$('fcLer').addEventListener('click',()=>{const t=$('fcColar').value;if(!t.trim()){toast('Cole a mensagem do cupom primeiro');return}
+  const r=lerCupomTexto(t),achou=[];
+  if(r.codigo){fc.codigo.value=r.codigo;achou.push('código')}
+  if(r.loja){fc.loja.value=r.loja;achou.push('loja')}
+  if(r.tipo){fc.tipo.value=r.tipo;fc.valor.value=String(r.valor).replace('.',',');achou.push('desconto')}
+  if(r.minimo){fc.minimo.value=String(r.minimo).replace('.',',');achou.push('compra mínima')}
+  if(r.teto){fc.teto.value=String(r.teto).replace('.',',');achou.push('limite')}
+  if(r.validade){fc.validade.value=r.validade;achou.push('validade')}
+  if(r.cats){fc.querySelectorAll('[name=cats]').forEach(i=>i.checked=r.cats.includes(i.value));achou.push('categoria')}
+  prevC();
+  toast(achou.length?`Preenchi: ${achou.join(', ')}. Confira e clique em Adicionar cupom`:'Não consegui entender esse texto. Preencha à mão.');
+  const falta=[!r.codigo&&'código',!r.loja&&'loja',!r.tipo&&'desconto'].filter(Boolean);if(achou.length&&falta.length)setTimeout(()=>toast('Falta conferir: '+falta.join(', ')),2600)});
+function resetC(){fc.reset();$('fcColar').value='';editC=null;$('fcTitle').textContent='Novo cupom';$('fcBtn').textContent='Adicionar cupom';$('fcCancel').hidden=true;prevC()}
 $('fcCancel').addEventListener('click',resetC);
 fc.addEventListener('submit',e=>{e.preventDefault();const c=readC();
   if(!c.codigo){toast('Digite o código do cupom');return}
