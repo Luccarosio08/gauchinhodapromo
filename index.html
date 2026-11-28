@@ -633,7 +633,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 </div></div></div></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script>
 {
 const STORES={ml:{n:'Mercado Livre',c:'#ffe600',t:'#2d3277',bar:'#e6c800'},amz:{n:'Amazon',c:'#232f3e',t:'#ff9900',bar:'#ff9900'},sh:{n:'Shopee',c:'#ee4d2d',t:'#ffffff',bar:'#ee4d2d'}};
@@ -668,7 +668,7 @@ const SAMPLE={
 
 const KEY='gauchinho-dados-v4',ECO='gauchinho-economia-v1',CONTAS='gauchinho-contas-v1',SES='gauchinho-sessao-v1';
 const load=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Não foi possível salvar neste navegador')}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){setTimeout(()=>{try{toast('Não foi possível salvar neste navegador')}catch(_){}},0)}};
 let D=load(KEY,structuredClone(SAMPLE));
 if(!load('gauchinho-limpeza-v1',false)){D.produtos=D.produtos.filter(p=>!p.exemplo&&p.id!=='r1');D.cupons=D.cupons.filter(c=>!c.exemplo);save(KEY,D);save('gauchinho-limpeza-v1',true)}
 D.config=D.config||{};
@@ -677,8 +677,10 @@ if(!load('gauchinho-seed-v4',false)){const mp=new Map(D.produtos.map(p=>[p.id,p]
 /* ===== contas de verdade: Supabase (login, perfil e economia ficam no servidor, protegidos por RLS) ===== */
 const SB_URL='https://wzafumvekhyaylkzzrut.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6YWZ1bXZla2h5YXlsa3p6cnV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjIxNTcsImV4cCI6MjExMTM5ODE1N30._NlIdVEUhJsVpqZnnXFvIG4RdqkyAczNQy_3xqXn_6U';
 const veioDoEmail=/(access_token|error_description)=/.test(location.hash),erroDoEmail=/error_description=/.test(location.hash);
-let SB=null;try{if(window.supabase&&/^https:\/\/[\w-]+\.supabase\.co$/.test(SB_URL))SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}})}catch(e){SB=null}
+let armazenamentoOk=true;try{localStorage.setItem('gauchinho-teste','1');localStorage.removeItem('gauchinho-teste')}catch(e){armazenamentoOk=false}
+let SB=null;try{if(window.supabase&&/^https:\/\/[\w-]+\.supabase\.co$/.test(SB_URL))SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storage:armazenamentoOk?window.localStorage:undefined}})}catch(e){SB=null}
 let C={},user=null,isAdmin=false,emailUser='';
+const AVISO_LOGIN='Este navegador não está deixando o site guardar o seu login, então você sai da conta ao recarregar. No iPhone: Ajustes → Apps → Safari → desligue "Bloquear Todos os Cookies". Em aba privada o login também não fica salvo.';
 let carregandoConta=false;try{carregandoConta=!!SB&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){}
 const ecoKey=()=>ECO+(user?':'+user:'');
 let E={};try{localStorage.removeItem(ECO);localStorage.removeItem(CONTAS);localStorage.removeItem(SES)}catch(e){}
@@ -900,7 +902,7 @@ function renderConta(){
       <p class="err" id="feErr" role="alert"></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" type="submit">Salvar perfil</button><button class="btn ghost" type="button" data-noedit>Cancelar</button></div>
     </form></div>`;return}
-  box.innerHTML=`<div class="prof">${avatar(u)}<div><h2>${esc(u.nome)}</h2><div class="meta">${esc(u.email)} · na conta desde ${new Date(u.criado).toLocaleDateString('pt-BR')}</div></div></div>
+  box.innerHTML=(armazenamentoOk?'':`<div class="guest" role="alert" style="margin-bottom:16px"><b style="color:inherit">Atenção:</b> ${esc(AVISO_LOGIN)}</div>`)+`<div class="prof">${avatar(u)}<div><h2>${esc(u.nome)}</h2><div class="meta">${esc(u.email)} · na conta desde ${new Date(u.criado).toLocaleDateString('pt-BR')}</div></div></div>
     ${ecoHTML(ecoList())}
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" data-edit>Editar perfil</button><button class="btn ghost" type="button" data-sair>Sair</button><button class="btn danger" type="button" data-del>Excluir conta</button></div>
     ${delAsk?`<div class="ask" role="alert"><b>Excluir a conta e toda a economia guardada?</b><p class="note" style="margin:4px 0 10px">Isso não pode ser desfeito.</p>
@@ -916,7 +918,7 @@ async function carregarConta(u){carregandoConta=false;user=u.id;emailUser=u.emai
   E={};try{const r=await SB.from('economia').select('oferta_id,nome,loja,pago,eco,quando');(r.data||[]).forEach(x=>{E[x.oferta_id]={t:Date.parse(x.quando)||Date.now(),nome:x.nome,loja:x.loja,pago:+x.pago,eco:+x.eco}})}catch(e){}
   isAdmin=false;try{const r=await SB.from('admins').select('user_id').eq('user_id',u.id).maybeSingle();isAdmin=!!(r.data&&r.data.user_id)}catch(e){}
   mostrarPainel();updTab();render();renderConta()}
-function entrar(){contaFoto=null;editing=false;delAsk=false;verif=null;recup=false;
+function entrar(){if(!armazenamentoOk)setTimeout(()=>toast('Seu navegador não vai guardar o login. Veja o aviso em Meu Perfil.'),2600);contaFoto=null;editing=false;delAsk=false;verif=null;recup=false;
   if(gateOn){showGate(false);location.hash='ofertas'}else renderConta()}
 function limparConta(){user=null;C={};E={};isAdmin=false;emailUser='';editing=false;delAsk=false;authMode='entrar';mostrarPainel();updTab();render();renderConta()}
 async function sair(){try{await SB.auth.signOut({scope:'local'})}catch(e){}limparConta()}
