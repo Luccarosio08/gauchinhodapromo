@@ -507,41 +507,38 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   <section class="view band" id="v-conta"><div class="wrap">
     <div id="guestEco"></div>
     <div id="conta"></div>
-    <p class="note" style="margin-top:24px">Protótipo: as contas ficam guardadas só neste navegador. No site publicado, o cadastro e o login vão para um serviço de login seguro.</p>
+    <p class="note" style="margin-top:24px" >Sua conta e a sua economia ficam guardadas com segurança e aparecem em qualquer aparelho em que você entrar.</p>
   </div></section>
 
   <section class="view band" id="v-privacidade"><div class="wrap priv">
     <div id="privBack"></div>
     <h2 class="h2">Política de privacidade</h2>
-    <p class="note">Última atualização: 25 de novembro de 2026.</p>
+    <p class="note">Última atualização: 27 de novembro de 2026.</p>
     <p>O Gauchinho da Promo é um site de divulgação de ofertas do Mercado Livre, da Amazon e da Shopee. Esta página explica quais dados pessoais o site guarda, para que eles servem e como você pode pedir para corrigir ou apagar seus dados, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
     <h3>Quais dados guardamos</h3>
-    <ul><li><b>Dados da conta:</b> nome da conta, e-mail, senha (guardada de forma protegida, nunca em texto aberto) e foto de perfil, se você enviar uma.</li>
+    <ul><li><b>Dados da conta:</b> nome da conta, e-mail, senha (guardada com criptografia pelo serviço de login, nunca em texto aberto, e nem nós conseguimos ver) e foto de perfil, se você enviar uma.</li>
     <li><b>Suas compras marcadas:</b> quando você toca em "Comprei", guardamos o produto, o valor pago e quanto você economizou, para mostrar no seu perfil.</li>
-    <li><b>Dados do navegador:</b> o site guarda no seu aparelho a sua sessão, para você continuar logado.</li></ul>
+    <li><b>Dados do navegador:</b> o site guarda no seu aparelho a sua sessão, para você continuar logado, e algumas preferências de uso.</li></ul>
     <p>Quem entra como convidado não precisa informar nenhum dado pessoal.</p>
     <h3>Para que usamos</h3>
     <p>Usamos os dados só para criar e manter a sua conta, mostrar a sua economia e permitir que você entre de novo. Não vendemos nem alugamos seus dados para ninguém.</p>
     <h3>Links de afiliado e lojas</h3>
     <p>Os botões "Ver oferta" levam para o Mercado Livre, a Amazon ou a Shopee com um link de afiliado. Ao abrir a loja, você passa a seguir as regras de privacidade dela, que pode usar cookies para registrar que a compra veio daqui. Não recebemos seus dados de compra das lojas, só o valor da comissão.</p>
     <h3>Quem mais tem acesso</h3>
-    <p>Os dados ficam guardados nos serviços de hospedagem e de login que mantêm o site funcionando, que só podem usá-los para isso.</p>
+    <p>Os dados da conta ficam guardados no Supabase, nosso serviço de login e banco de dados, em servidores em São Paulo. O site fica hospedado na Vercel. Esses serviços só podem usar os dados para manter o site funcionando. Cada pessoa só consegue ver e mudar os próprios dados.</p>
     <h3>Seus direitos</h3>
-    <p>Você pode ver e corrigir seus dados em "Meu Perfil" e apagar a conta a qualquer momento pelo botão "Excluir conta", que apaga também a economia guardada. Para qualquer outro pedido sobre seus dados, fale com a gente<span id="privContato"></span>.</p>
+    <p>Você pode ver e corrigir seus dados em "Meu Perfil" e apagar a conta a qualquer momento pelo botão "Excluir conta", que apaga na hora a conta, a foto e a economia guardada. Para qualquer outro pedido sobre seus dados, fale com a gente<span id="privContato"></span>.</p>
     <h3>Mudanças nesta política</h3>
     <p>Se esta política mudar, a data no topo da página será atualizada.</p>
   </div></section>
 
   <section class="view band" id="v-painel"><div class="wrap">
     <h2 class="h2">Painel do Gauchinho</h2>
-    <form class="box" id="painelLogin" hidden style="max-width:420px">
-      <p class="note" style="margin:0">Área só do dono do site. Digite a senha do painel.</p>
-      <label>Senha do painel<input class="inp" name="chave" type="password" autocomplete="current-password" required></label>
-      <p class="err" id="plErr" role="alert"></p>
-      <button class="btn go" type="submit">Entrar no painel</button>
-    </form>
+    <div class="box" id="painelLogin" hidden style="max-width:420px">
+      <p class="note" style="margin:0">Área só do dono do site. Entre com a conta de administrador para usar o painel.</p>
+      <button class="btn go" type="button" data-open="entrar">Entrar</button>
+    </div>
     <div id="painelConteudo" hidden>
-    <div style="display:flex;justify-content:flex-end;margin:-6px 0 8px"><button class="mini" type="button" id="painelSair">Sair do painel neste aparelho</button></div>
     <p class="note" style="margin:0 0 20px">Cadastre as ofertas e cupons à mão. O site escolhe sozinho o melhor cupom para cada oferta, de acordo com a loja, a categoria e a compra mínima.</p>
     <div id="autoInfo"></div>
     <div class="adm">
@@ -634,6 +631,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 </div></div></div></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 const STORES={ml:{n:'Mercado Livre',c:'#ffe600',t:'#2d3277',bar:'#e6c800'},amz:{n:'Amazon',c:'#232f3e',t:'#ff9900',bar:'#ff9900'},sh:{n:'Shopee',c:'#ee4d2d',t:'#ffffff',bar:'#ee4d2d'}};
@@ -674,9 +672,13 @@ if(!load('gauchinho-limpeza-v1',false)){D.produtos=D.produtos.filter(p=>!p.exemp
 D.config=D.config||{};
 if(!load('gauchinho-seed-v4',false)){const mp=new Map(D.produtos.map(p=>[p.id,p]));SAMPLE.produtos.forEach(p=>{const e=mp.get(p.id);if(!e)D.produtos.push(structuredClone(p));else{if(/^img-/.test(p.foto))e.foto=p.foto;if(['a4','a10','m7','m9'].includes(p.id))e.cat=p.cat}});save(KEY,D);save('gauchinho-seed-v4',true)}
 {let mx=Math.max(0,...D.produtos.map(p=>+p.n||0));[...D.produtos].sort((a,b)=>a.t-b.t).forEach(p=>{if(!p.n)p.n=++mx;if(!p.atualizado)p.atualizado=p.t>1e12?p.t:Date.now()});save(KEY,D)}
-let C=load(CONTAS,{}),user=load(SES,null);if(user&&!C[user])user=null;
+/* ===== contas de verdade: Supabase (login, perfil e economia ficam no servidor, protegidos por RLS) ===== */
+const SB_URL='https://wzafumvekhyaylkzzrut.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6YWZ1bXZla2h5YXlsa3p6cnV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjIxNTcsImV4cCI6MjExMTM5ODE1N30._NlIdVEUhJsVpqZnnXFvIG4RdqkyAczNQy_3xqXn_6U';
+const veioDoEmail=/(access_token|error_description)=/.test(location.hash),erroDoEmail=/error_description=/.test(location.hash);
+let SB=null;try{if(window.supabase&&/^https:\/\/[\w-]+\.supabase\.co$/.test(SB_URL))SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}})}catch(e){SB=null}
+let C={},user=null,isAdmin=false,emailUser='';
 const ecoKey=()=>ECO+(user?':'+user:'');
-let E=user?load(ecoKey(),{}):{};try{localStorage.removeItem(ECO)}catch(e){}
+let E={};try{localStorage.removeItem(ECO);localStorage.removeItem(CONTAS);localStorage.removeItem(SES)}catch(e){}
 let filtro='all',cupF=null,editP=null,editC=null,fotoTmp=null;
 let mostrar=24,pagSig='',focoN=0;
 const CLQ='gauchinho-cliques-v1';let K=load(CLQ,{});
@@ -687,14 +689,14 @@ let authMode='criar',contaFoto=null,editing=false,delAsk=false;
    com o modelo de e-mail usando {{ .Token }}; confirmar = supabase.auth.verifyOtp({email,token,type:'email'}).
    Esqueci a senha = supabase.auth.resetPasswordForEmail(email) + verifyOtp({email,token,type:'recovery'})
    + supabase.auth.updateUser({password}). */
-const PROTOTIPO=true,COD_MIN=10,COD_ESPERA=60,COD_TENT=5;
+const PROTOTIPO=false,COD_MIN=60,COD_ESPERA=60,COD_TENT=5;
 let verif=null,recup=false,verifTimer=null;
 function novoCodigo(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1000000).padStart(6,'0')}
-function enviarCodigo(){verif.codigo=novoCodigo();verif.exp=Date.now()+COD_MIN*60000;verif.envio=Date.now();verif.tent=0}
+function enviarCodigo(){verif.envio=Date.now()}
 function iniciarVerif(modo,email,dados){verif={modo,email,dados};enviarCodigo();recup=false;renderConta();tickVerif();
   setTimeout(()=>{const i=document.querySelector('#fv [name=codigo]');if(i)i.focus()},60)}
 function tickVerif(){clearInterval(verifTimer);verifTimer=setInterval(()=>{const b=document.querySelector('[data-reenviar]');if(!verif||!b){clearInterval(verifTimer);return}
-  const f=Math.max(0,COD_ESPERA-Math.floor((Date.now()-verif.envio)/1000));b.disabled=f>0;b.textContent=f>0?`Reenviar código em ${f}s`:'Reenviar código'},500)}
+  const f=Math.max(0,COD_ESPERA-Math.floor((Date.now()-verif.envio)/1000));b.disabled=f>0;b.textContent=f>0?`Reenviar e-mail em ${f}s`:'Reenviar e-mail'},500)}
 function mascEmail(e){const [a,d]=e.split('@');return (a.length<=2?a[0]+'*':a.slice(0,2)+'*'.repeat(Math.min(6,a.length-2)))+'@'+d}
 const GUEST='gauchinho-convidado-v1';let gateOn=false,gateStep='escolha',privBack=null;
 
@@ -848,38 +850,38 @@ function renderConta(){
     <div style="display:grid;gap:10px;max-width:420px"><button class="btn go big" type="button" data-open="criar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Criar conta</button><button class="btn ghost big" type="button" data-open="entrar">Entrar</button></div></div>`;return}
   if(!user&&verif){const sn=verif.modo==='senha';
     box.innerHTML=`<button class="back" type="button" data-vback>← ${sn?'Voltar':'Trocar e-mail'}</button><div class="auth"><h2 class="h2">${sn?'Criar nova senha':'Confirme seu e-mail'}</h2>
-    <p class="note" style="margin:0">Mandamos um código de 6 números para <b style="color:inherit">${esc(mascEmail(verif.email))}</b>. Ele vale por ${COD_MIN} minutos. Se não achar, olhe a caixa de spam.</p>
+    <p class="note" style="margin:0">${verif.link?'Crie a sua senha nova abaixo.':`Mandamos um e-mail para <b style="color:inherit">${esc(mascEmail(verif.email))}</b>. Clique no link do e-mail ou digite aqui o código que veio nele. Se não achar, olhe a caixa de spam.`}</p>
     ${PROTOTIPO?`<div class="protocod"><b>Modo protótipo:</b> aqui o e-mail ainda não é enviado. Quando o site for lançado, o código chega no e-mail da pessoa. Código de teste: <code>${verif.codigo}</code></div>`:''}
     <form class="box" id="fv" novalidate>
-      <label>Código de verificação<input class="inp codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="000000"></label>
-      ${sn?`<label>Nova senha<input class="inp pw" name="senha" type="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres"></label>
+      ${verif.link?'':`<label>Código do e-mail<input class="inp codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*" placeholder="000000"></label>`}
+      ${sn?`<label>Nova senha<input class="inp pw" name="senha" type="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres"></label>
       <label>Confirmar nova senha<input class="inp pw" name="senha2" type="password" autocomplete="new-password"></label>
       <label class="chk"><input type="checkbox" data-showpw> Mostrar senha</label>`:''}
       <p class="err" id="fvErr" role="alert"></p>
       <button class="btn go" type="submit">${sn?'Salvar nova senha':'Confirmar e criar conta'}</button>
-      <button class="btn ghost" type="button" data-reenviar disabled>Reenviar código em ${COD_ESPERA}s</button>
+      ${verif.link?'':`<button class="btn ghost" type="button" data-reenviar disabled>Reenviar e-mail em ${COD_ESPERA}s</button>`}
     </form></div>`;return}
   if(!user&&recup){box.innerHTML=`<button class="back" type="button" data-rback>← Voltar para entrar</button><div class="auth"><h2 class="h2">Esqueci minha senha</h2>
-    <p class="note" style="margin:0">Digite o e-mail da sua conta. Vamos mandar um código para você criar uma senha nova.</p>
+    <p class="note" style="margin:0">Digite o e-mail da sua conta. Vamos mandar um e-mail para você criar uma senha nova.</p>
     <form class="box" id="fr" novalidate>
       <label>E-mail<input class="inp" name="email" type="email" autocomplete="email"></label>
       <p class="err" id="frErr" role="alert"></p>
-      <button class="btn go" type="submit">Enviar código</button>
+      <button class="btn go" type="submit">Enviar e-mail</button>
     </form></div>`;return}
   if(!user){const cr=authMode==='criar';
     box.innerHTML=(gateOn?'<button class="back" type="button" data-gstep="escolha">← Voltar</button>':'')+`<div class="auth"><h2 class="h2">${cr?'Crie sua conta':'Entrar na conta'}</h2>
-    <p class="note" style="margin:0">Com uma conta, sua economia fica guardada no seu perfil.</p>
+    <p class="note" style="margin:0">Com uma conta, sua economia fica guardada no seu perfil e aparece em qualquer aparelho em que você entrar.</p>
     <div class="seg"><button type="button" data-am="criar" aria-pressed="${cr}">Criar conta</button><button type="button" data-am="entrar" aria-pressed="${!cr}">Entrar</button></div>
     <form class="box" id="fa" novalidate>
       ${cr?pickFoto(null)+`<label>Nome da conta<input class="inp" name="nome" maxlength="40" autocomplete="nickname"></label>`:''}
       <label>E-mail<input class="inp" name="email" type="email" autocomplete="email"></label>
-      <label>Senha<input class="inp pw" name="senha" type="password" autocomplete="${cr?'new-password':'current-password'}" ${cr?'placeholder="Pelo menos 6 caracteres"':''}></label>
+      <label>Senha<input class="inp pw" name="senha" type="password" autocomplete="${cr?'new-password':'current-password'}" ${cr?'placeholder="Pelo menos 8 caracteres"':''}></label>
       ${cr?`<label>Confirmar senha<input class="inp pw" name="senha2" type="password" autocomplete="new-password"></label>`:''}
       <label class="chk"><input type="checkbox" data-showpw> Mostrar senha</label>
       ${cr?`<label class="chk"><input type="checkbox" name="aceite"> <span>Li e aceito a <a href="#privacidade" data-priv>Política de privacidade</a></span></label>`:''}
       <p class="err" id="faErr" role="alert"></p>
-      <button class="btn go" type="submit">${cr?'Criar conta e receber código':'Entrar'}</button>
-      ${cr?'':'<button class="link" type="button" data-esqueci style="justify-self:center">Esqueci minha senha</button>'}
+      <button class="btn go" type="submit">${cr?'Criar conta':'Entrar'}</button>
+      ${cr?'':'<p class="note" style="margin:0;text-align:center">Esqueceu a senha? Fale com a gente pelo contato no rodapé do site.</p>'}
     </form></div>`+(gateOn?'<div class="or"><span>ou</span></div><button class="btn ghost" type="button" data-guest>Continuar como convidado</button>':'');return}
   const u=C[user];
   if(editing){box.innerHTML=`<div class="auth"><h2 class="h2" style="margin-bottom:16px">Editar perfil</h2>
@@ -897,10 +899,30 @@ function renderConta(){
     ${delAsk?`<div class="ask" role="alert"><b>Excluir a conta e toda a economia guardada?</b><p class="note" style="margin:4px 0 10px">Isso não pode ser desfeito.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger" type="button" data-delok>Sim, excluir</button><button class="btn ghost" type="button" data-delno>Cancelar</button></div></div>`:''}`;
 }
-function entrar(email){user=email;E=load(ecoKey(),{});
-  save(SES,user);contaFoto=null;editing=false;delAsk=false;updTab();render();
+async function carregarConta(u){user=u.id;emailUser=u.email||'';
+  let perfil=null;try{const r=await SB.from('perfis').select('nome,foto,criado').eq('id',u.id).maybeSingle();perfil=r.data}catch(e){}
+  if(!perfil)perfil={nome:(u.user_metadata&&u.user_metadata.nome)||emailUser.split('@')[0],foto:'',criado:u.created_at};
+  const pend=load('gauchinho-foto-pendente',null);
+  if(pend&&pend.email===emailUser&&!perfil.foto&&/^data:image\/jpeg;base64,/.test(pend.foto||'')){try{const r=await SB.from('perfis').update({foto:pend.foto}).eq('id',u.id);if(!r.error)perfil.foto=pend.foto}catch(e){}}
+  if(pend)try{localStorage.removeItem('gauchinho-foto-pendente')}catch(e){}
+  C={[u.id]:{nome:perfil.nome,email:emailUser,foto:perfil.foto||'',criado:Date.parse(perfil.criado)||Date.now()}};
+  E={};try{const r=await SB.from('economia').select('oferta_id,nome,loja,pago,eco,quando');(r.data||[]).forEach(x=>{E[x.oferta_id]={t:Date.parse(x.quando)||Date.now(),nome:x.nome,loja:x.loja,pago:+x.pago,eco:+x.eco}})}catch(e){}
+  isAdmin=false;try{const r=await SB.from('admins').select('user_id').eq('user_id',u.id).maybeSingle();isAdmin=!!(r.data&&r.data.user_id)}catch(e){}
+  mostrarPainel();updTab();render();renderConta()}
+function entrar(){contaFoto=null;editing=false;delAsk=false;verif=null;recup=false;
   if(gateOn){showGate(false);location.hash='ofertas'}else renderConta()}
-function sair(){user=null;save(SES,null);E={};editing=false;delAsk=false;authMode='entrar';updTab();render();renderConta()}
+function limparConta(){user=null;C={};E={};isAdmin=false;emailUser='';editing=false;delAsk=false;authMode='entrar';mostrarPainel();updTab();render();renderConta()}
+async function sair(){try{await SB.auth.signOut({scope:'local'})}catch(e){}limparConta()}
+function msgErro(er){const m=String((er&&er.message)||er||'');
+  if(/invalid login credentials/i.test(m))return 'E-mail ou senha incorretos';
+  if(/email not confirmed/i.test(m))return 'Confirme seu e-mail antes de entrar';
+  if(/expired|invalid.*(otp|token)|token.*(expired|invalid)/i.test(m))return 'Código errado ou vencido. Confira ou peça outro e-mail.';
+  if(/security purposes|rate limit|too many/i.test(m))return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
+  if(/password.*(at least|short|weak)|weak password/i.test(m))return 'Senha fraca: use pelo menos 8 caracteres, misturando letras e números.';
+  if(/same.*password|different from the old/i.test(m))return 'A senha nova precisa ser diferente da antiga.';
+  if(/not authorized|invalid.*email|email address/i.test(m))return 'Não conseguimos mandar e-mail para esse endereço agora. Confira o e-mail ou tente mais tarde.';
+  if(/already registered|already exists/i.test(m))return 'Já existe uma conta com esse e-mail. Toque em Entrar.';
+  return 'Não deu certo agora. Tente de novo em instantes.'}
 function openGate(mode){showGate(true);if(mode){verif=null;recup=false;authMode=mode;gateStep='form';contaFoto=null;renderConta()}}
 function showGate(on){gateOn=on;gateStep='escolha';$('gate').hidden=!on;document.body.style.overflow=on?'hidden':'';
   if(on){$('conta').innerHTML='';$('gate').scrollTop=0}else $('gateBox').innerHTML='';renderConta()}
@@ -958,7 +980,10 @@ document.addEventListener('click',e=>{const g=e.target.closest('a[data-clk]');if
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-priv]');if(a){e.preventDefault();privBack=gateOn?authMode:null;if(gateOn)showGate(false);if(location.hash==='#privacidade')route();else location.hash='privacidade'}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.buy){const id=d.buy;if(!user){openGate('criar');toast('Crie sua conta para registrar e ver a sua economia');return}if(E[id])delete E[id];else{const p=D.produtos.find(x=>x.id===id);if(!p)return;const k=calc(p);E[id]={t:Date.now(),nome:p.nome,loja:p.loja,pago:k.fin,eco:k.eco};toast(`Boa, tchê! Economia de ${brl(k.eco)} registrada`)}save(ecoKey(),E);render()}
+  if(d.buy){const id=d.buy;if(!user||!SB){openGate('criar');toast('Crie sua conta para registrar e ver a sua economia');return}
+    if(E[id]){const old=E[id];delete E[id];render();SB.from('economia').delete().eq('oferta_id',id).then(({error})=>{if(error){E[id]=old;render();toast('Não consegui salvar agora. Tente de novo.')}})}
+    else{const p=D.produtos.find(x=>x.id===id);if(!p)return;const k=calc(p);E[id]={t:Date.now(),nome:p.nome,loja:p.loja,pago:k.fin,eco:k.eco};render();toast(`Boa, tchê! Economia de ${brl(k.eco)} registrada`);
+      SB.from('economia').insert({oferta_id:String(id).slice(0,80),nome:String(p.nome).slice(0,200),loja:p.loja,pago:r2(Math.max(0,k.fin)),eco:r2(Math.max(0,k.eco))}).then(({error})=>{if(error&&!/duplicate/i.test(error.message||'')){delete E[id];render();toast('Não consegui salvar agora. Tente de novo.')}})}}
   else if(d.share){const p=D.produtos.find(x=>x.id===d.share);if(!p)return;const k=calc(p),url=linkOferta(p),txt=semPreco(p)?`${p.nome} no Gauchinho da Promo`:`${p.nome} por ${brl(k.fin)} no Gauchinho da Promo`;
     const copiar=()=>navigator.clipboard?.writeText(url).then(()=>toast('Link da oferta copiado')).catch(()=>toast('Link: '+url));
     try{if(navigator.share)navigator.share({title:'Gauchinho da Promo',text:txt,url}).catch(e=>{if(e?.name!=='AbortError')copiar()});else copiar()}catch(e){copiar()}}
@@ -982,7 +1007,9 @@ document.addEventListener('click',e=>{
     $('fcTitle').textContent='Editar cupom';$('fcBtn').textContent='Salvar alterações';$('fcCancel').hidden=false;prevC();fc.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(d.am){authMode=d.am;contaFoto=null;verif=null;recup=false;renderConta()}
   else if(d.gstep){verif=null;recup=false;if(d.gstep==='escolha')gateStep='escolha';else{authMode=d.gstep;gateStep='form'}contaFoto=null;renderConta();$('gate').scrollTop=0}
-  else if(b.hasAttribute('data-reenviar')){if(!verif||Date.now()-verif.envio<COD_ESPERA*1000)return;enviarCodigo();renderConta();tickVerif();toast('Mandamos um código novo')}
+  else if(b.hasAttribute('data-reenviar')){if(!verif||!SB||Date.now()-verif.envio<COD_ESPERA*1000)return;const v=verif;
+    (v.modo==='senha'?SB.auth.resetPasswordForEmail(v.email,{redirectTo:location.origin+'/'}):SB.auth.resend({type:'signup',email:v.email,options:{emailRedirectTo:location.origin+'/'}}))
+      .then(({error})=>{if(error){toast(msgErro(error));return}enviarCodigo();renderConta();tickVerif();toast('Mandamos outro e-mail')})}
   else if(b.hasAttribute('data-vback')){const m=verif&&verif.modo;verif=null;if(m==='senha')recup=true;renderConta()}
   else if(b.hasAttribute('data-esqueci')){recup=true;renderConta()}
   else if(b.hasAttribute('data-rback')){recup=false;authMode='entrar';renderConta()}
@@ -993,7 +1020,8 @@ document.addEventListener('click',e=>{
   else if(b.hasAttribute('data-sair')){sair();toast('Você saiu da conta')}
   else if(b.hasAttribute('data-del')){delAsk=true;renderConta()}
   else if(b.hasAttribute('data-delno')){delAsk=false;renderConta()}
-  else if(b.hasAttribute('data-delok')){const k=ecoKey();delete C[user];save(CONTAS,C);try{localStorage.removeItem(k)}catch(e){}sair();toast('Conta excluída')}
+  else if(b.hasAttribute('data-delok')){if(!SB)return;b.disabled=true;SB.rpc('excluir_minha_conta').then(({error})=>{if(error){b.disabled=false;toast('Não consegui excluir agora. Tente de novo.');return}
+    SB.auth.signOut({scope:'local'}).catch(()=>{}).finally(()=>{try{localStorage.removeItem(ecoKey()+':visto')}catch(e){}limparConta();toast('Conta e economia excluídas')})})}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mais]');if(!b)return;const antes=$('grid').querySelectorAll('article').length;
   mostrar+=matchMedia('(max-width:700px)').matches?12:24;renderGrid();
@@ -1006,37 +1034,53 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.matches('[data-showpw]'))t.closest('form').querySelectorAll('.pw').forEach(i=>i.type=t.checked?'text':'password');
   if(t.matches('[data-avfile]')&&t.files[0])shrink(t.files[0],256,true,u=>{contaFoto=u;const p=$('avPrev'),im=document.createElement('img');im.className='av';im.id='avPrev';im.alt='Prévia da foto';im.src=u;im.style.cssText=p.style.cssText;p.replaceWith(im)})});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fv'&&f.id!=='fr')return;e.preventDefault();
-  const err=m=>{$(f.id+'Err').textContent=m};
-  if(f.id==='fr'){const email=f.email.value.trim().toLowerCase();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return err('Digite um e-mail válido');
-    if(!C[email])return err('Não encontramos conta com esse e-mail. Confira ou crie uma conta.');
-    iniciarVerif('senha',email,null);toast('Código enviado para o seu e-mail');return}
-  if(!verif)return;const cod=f.codigo.value.replace(/\D/g,'');
-  if(cod.length!==6)return err('Digite os 6 números do código');
-  if(Date.now()>verif.exp)return err('Esse código venceu. Toque em Reenviar código para receber outro.');
-  if(verif.tent>=COD_TENT)return err('Muitas tentativas erradas. Toque em Reenviar código para receber outro.');
-  if(cod!==verif.codigo){verif.tent++;const r=COD_TENT-verif.tent;return err(r>0?`Código incorreto. Você ainda tem ${r} tentativa${r===1?'':'s'}.`:'Muitas tentativas erradas. Toque em Reenviar código para receber outro.')}
-  if(verif.modo==='criar'){const d=verif.dados;if(C[d.email]){verif=null;authMode='entrar';renderConta();return toast('Essa conta já existe. Entre com sua senha.')}
-    C[d.email]={...d,criado:Date.now(),verificado:Date.now()};save(CONTAS,C);verif=null;entrar(d.email);toast(`E-mail confirmado! Bem-vindo, ${d.nome.split(' ')[0]}!`)}
-  else{const s1=f.senha.value;if(s1.length<6)return err('A senha precisa ter pelo menos 6 caracteres');if(s1!==f.senha2.value)return err('As senhas não são iguais');
-    const u=C[verif.email];u.salt=uid()+uid();u.hash=await hash(s1,u.salt);save(CONTAS,C);const em=verif.email;verif=null;entrar(em);toast('Senha nova salva. Bem-vindo de volta!')}});
+  const err=m=>{$(f.id+'Err').textContent=m};if(!SB)return err('As contas estão fora do ar agora. Tente mais tarde.');
+  const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  try{
+    if(f.id==='fr'){const email=f.email.value.trim().toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return err('Digite um e-mail válido');
+      const {error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});
+      if(error&&!/not found/i.test(error.message||''))return err(msgErro(error));
+      iniciarVerif('senha',email,null);toast('Se existir conta com esse e-mail, o e-mail já está a caminho');return}
+    if(!verif)return;const sn=verif.modo==='senha';
+    if(sn){const s1=f.senha.value;if(s1.length<8)return err('A senha precisa ter pelo menos 8 caracteres');if(s1!==f.senha2.value)return err('As senhas não são iguais')}
+    if(!verif.link){const cod=(f.codigo.value||'').replace(/\D/g,'');if(cod.length<6)return err('Digite o código que veio no e-mail');
+      const {error}=await SB.auth.verifyOtp({email:verif.email,token:cod,type:sn?'recovery':'email'});if(error)return err(msgErro(error))}
+    if(sn){const {error}=await SB.auth.updateUser({password:f.senha.value});if(error)return err(msgErro(error));toast('Senha nova salva. Bem-vindo de volta!')}
+    else toast('E-mail confirmado! Bem-vindo ao Gauchinho!');
+    verif=null;entrar()}
+  finally{btn.disabled=false}});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fa'&&f.id!=='fe')return;e.preventDefault();
-  const err=m=>{$(f.id+'Err').textContent=m};
-  if(f.id==='fa'){const email=f.email.value.trim().toLowerCase(),senha=f.senha.value;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return err('Digite um e-mail válido');
-    if(authMode==='criar'){const nome=f.nome.value.trim();
+  const err=m=>{$(f.id+'Err').textContent=m};if(!SB)return err('As contas estão fora do ar agora. Tente mais tarde.');
+  const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  try{
+    if(f.id==='fa'){const email=f.email.value.trim().toLowerCase(),senha=f.senha.value;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return err('Digite um e-mail válido');
+      if(authMode==='criar'){const nome=f.nome.value.trim();
+        if(nome.length<2)return err('O nome da conta precisa ter pelo menos 2 letras');
+        if(senha.length<8)return err('A senha precisa ter pelo menos 8 caracteres');
+        if(senha!==f.senha2.value)return err('As senhas não são iguais');
+        if(!f.aceite.checked)return err('Para criar a conta, aceite a Política de privacidade');
+        const {data,error}=await SB.auth.signUp({email,password:senha,options:{data:{nome,aceite:'sim'},emailRedirectTo:location.origin+'/'}});
+        if(error)return err(msgErro(error));
+        if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)return err('Já existe uma conta com esse e-mail. Toque em Entrar.');
+        if(contaFoto)save('gauchinho-foto-pendente',{email,foto:contaFoto});
+        if(data&&data.session){entrar();toast(`Conta criada! Bem-vindo, ${nome.split(' ')[0]}!`);return}
+        const r=await SB.auth.signInWithPassword({email,password:senha});
+        if(!r.error){entrar();toast(`Conta criada! Bem-vindo, ${nome.split(' ')[0]}!`);return}
+        return err('Conta criada, mas não consegui entrar agora. Toque em Entrar e tente de novo.')}
+      else{const {data,error}=await SB.auth.signInWithPassword({email,password:senha});
+        if(error)return err(msgErro(error));
+        entrar();const nm=(data.user&&data.user.user_metadata&&data.user.user_metadata.nome)||'';toast(nm?`Bah, que bom te ver, ${nm.split(' ')[0]}!`:'Bah, que bom te ver!')}}
+    else{const u=C[user],nome=f.nome.value.trim();if(!u)return;
       if(nome.length<2)return err('O nome da conta precisa ter pelo menos 2 letras');
-      if(C[email])return err('Já existe uma conta com esse e-mail. Toque em Entrar.');
-      if(senha.length<6)return err('A senha precisa ter pelo menos 6 caracteres');
-      if(senha!==f.senha2.value)return err('As senhas não são iguais');
-      if(!f.aceite.checked)return err('Para criar a conta, aceite a Política de privacidade');
-      const salt=uid()+uid();iniciarVerif('criar',email,{nome,email,foto:contaFoto||'',salt,hash:await hash(senha,salt),aceite:Date.now()});toast('Código enviado para o seu e-mail')}
-    else{const u=C[email];if(!u||u.hash!==await hash(senha,u.salt))return err('E-mail ou senha incorretos');entrar(email);toast(`Bah, que bom te ver, ${u.nome.split(' ')[0]}!`)}}
-  else{const u=C[user],nome=f.nome.value.trim();
-    if(nome.length<2)return err('O nome da conta precisa ter pelo menos 2 letras');
-    if(f.senha.value){if(f.senha.value.length<6)return err('A nova senha precisa ter pelo menos 6 caracteres');
-      if(u.hash!==await hash(f.atual.value,u.salt))return err('A senha atual está incorreta');u.salt=uid()+uid();u.hash=await hash(f.senha.value,u.salt)}
-    u.nome=nome;if(contaFoto)u.foto=contaFoto;save(CONTAS,C);contaFoto=null;editing=false;updTab();render();renderConta();toast('Perfil atualizado')}});
+      if(f.senha.value){if(f.senha.value.length<8)return err('A nova senha precisa ter pelo menos 8 caracteres');
+        const r=await SB.auth.signInWithPassword({email:emailUser,password:f.atual.value});if(r.error)return err('A senha atual está incorreta');
+        const {error}=await SB.auth.updateUser({password:f.senha.value});if(error)return err(msgErro(error))}
+      const mud={nome};if(contaFoto)mud.foto=contaFoto;
+      const {error}=await SB.from('perfis').update(mud).eq('id',user);if(error)return err('Não consegui salvar o perfil agora. Tente de novo.');
+      u.nome=nome;if(contaFoto)u.foto=contaFoto;contaFoto=null;editing=false;updTab();render();renderConta();toast('Perfil atualizado')}}
+  finally{btn.disabled=false}});
 
 /* formulário de oferta */
 function prevP(){const de=num(fp.de.value),por=num(fp.por.value);
@@ -1159,24 +1203,27 @@ async function carregarAuto(){
 setInterval(carregarAuto,5*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregarAuto()});
 
-/* ===== painel protegido: só abre com a senha, e as mudanças valem para todo mundo ===== */
-const PAINEL_URL='https://gauchinhodapromo.app.n8n.cloud/webhook/gauchinho-painel',PKEY='gauchinho-painel-chave';
-let chave='';try{chave=localStorage.getItem(PKEY)||''}catch(e){}
-function mostrarPainel(){$('lnkPainel').hidden=!chave;$('lnkPainel').style.display=chave?'':'none';$('painelLogin').hidden=!!chave;$('painelConteudo').hidden=!chave}
-async function enviar(body){const r=await fetch(PAINEL_URL,{method:'POST',headers:{'content-type':'application/json','X-Painel-Chave':chave},body:JSON.stringify(body)});
-  if(r.status===401||r.status===403)throw new Error('senha');
-  if(!r.ok){let t='';try{const j=await r.json();t=j.message||''}catch(e){}throw new Error(t||('erro '+r.status))}
+/* ===== painel: só para a conta de administrador; o n8n confere o login no Supabase antes de mudar qualquer coisa ===== */
+const PAINEL_URL='https://gauchinhodapromo.app.n8n.cloud/webhook/gauchinho-painel';
+function mostrarPainel(){const l=$('lnkPainel');if(l){l.hidden=!isAdmin;l.style.display=isAdmin?'':'none'}$('painelLogin').hidden=isAdmin;$('painelConteudo').hidden=!isAdmin;
+  const pl=$('painelLogin');if(pl&&!isAdmin)pl.querySelector('p').textContent=user?'Esta conta não é de administrador. O painel é só do dono do site.':'Área só do dono do site. Entre com a conta de administrador para usar o painel.';
+  const bt=pl&&pl.querySelector('button');if(bt)bt.hidden=!!user}
+async function enviar(body){if(!SB)throw new Error('login');const {data}=await SB.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk)throw new Error('login');
+  const r=await fetch(PAINEL_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify(body)});
+  if(r.status===401||r.status===403)throw new Error('login');
+  if(!r.ok){let t='';try{const j=await r.json();t=j.message||''}catch(e){}if(/permiss/i.test(t))throw new Error('login');throw new Error(t||('erro '+r.status))}
   return r.json().catch(()=>({}))}
-function sairPainel(){chave='';try{localStorage.removeItem(PKEY)}catch(e){}mostrarPainel()}
 async function mandar(acoes,fotos,msg){toast('Enviando...');
   try{await enviar({acoes,fotos:fotos||[]});toast((msg||'Feito')+' (aparece em cerca de 1 minuto)');setTimeout(()=>{assinatura='';carregarAuto()},70000)}
-  catch(e){if(e.message==='senha'){sairPainel();toast('Senha do painel errada ou trocada. Entre de novo.')}else toast('Não deu certo: '+e.message);assinatura='';carregarAuto()}}
-$('painelLogin').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=f.chave.value.trim();if(!v)return;$('plErr').textContent='';
-  const b=f.querySelector('button');b.disabled=true;chave=v;
-  try{await enviar({ping:true});try{localStorage.setItem(PKEY,v)}catch(e){}f.reset();mostrarPainel();toast('Painel liberado neste aparelho')}
-  catch(err){chave='';$('plErr').textContent=err.message==='senha'?'Senha errada.':'Não consegui conferir a senha agora. Tente de novo.'}
-  finally{b.disabled=false}});
-$('painelSair').addEventListener('click',()=>{sairPainel();location.hash='ofertas';toast('Painel fechado neste aparelho')});
+  catch(e){toast(e.message==='login'?'Sua sessão de administrador venceu. Entre de novo.':'Não deu certo: '+e.message);assinatura='';carregarAuto()}}
+/* login: reage a entrar, sair, link de confirmação e link de senha nova */
+if(SB){SB.auth.onAuthStateChange((ev,ses)=>{setTimeout(async()=>{
+  if(ev==='PASSWORD_RECOVERY'){recup=false;verif={modo:'senha',email:(ses&&ses.user&&ses.user.email)||'',link:true,envio:Date.now()};if(ses&&ses.user&&ses.user.id!==user)await carregarConta(ses.user);user=null;location.hash='conta';renderConta();return}
+  if(verif&&verif.link)return;
+  if(ses&&ses.user){if(ses.user.id!==user){await carregarConta(ses.user);if(veioDoEmail&&ev!=='TOKEN_REFRESHED'){location.hash='conta';toast('E-mail confirmado! Bem-vindo ao Gauchinho!')}}}
+  else if(user)limparConta()},0)})}
+if(erroDoEmail)setTimeout(()=>{toast('Esse link do e-mail venceu ou já foi usado. Entre ou peça outro.');location.hash='conta'},400);
+if(!SB)setTimeout(()=>{if(location.hash==='#conta')toast('As contas estão fora do ar agora. As ofertas continuam funcionando.')},800);
 mostrarPainel();
 route();updTab();prevC();render();showGate(gateOn);
 carregarAuto();
