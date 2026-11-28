@@ -387,6 +387,8 @@ nav.tabs.top .links a{padding:0 12px;min-height:40px;justify-content:center}
 .stats>*{display:flex;flex-direction:column;justify-content:center;min-height:92px}
 .hero2 .meter small,.st2 small{font-size:12px}
 .hero2 .meter b,.st2 b{font-size:26px}
+.stats>.meter{flex:1.8 1 0;min-width:0}.stats>.st2{min-width:0}
+.hero2 .stats .meter b{font-size:clamp(18px,5.6vw,26px);line-height:1.15}
 .hselo{max-width:300px;flex-basis:auto}
 .feat .acts{display:grid;grid-template-columns:1fr;gap:10px}
 .feat .acts .btn{width:100%;justify-content:center}
@@ -788,9 +790,12 @@ function renderGrid(){
   $('maisBox').innerHTML=resto>0?`<div class="mais"><button class="btn go" type="button" data-mais>Carregar mais ofertas</button><span class="note">Mostrando ${G.length} de ${Lg.length} ofertas</span></div>`:'';
   $('heroCount').textContent=D.produtos.filter(noAr).length;
   renderCupBand();
-  $('heroTotal').textContent=brl(D.produtos.filter(noAr).reduce((a,p)=>a+Math.max(0,calc(p).eco),0));
+  {const ht=$('heroTotal');ht.textContent=brl(D.produtos.filter(noAr).reduce((a,p)=>a+Math.max(0,calc(p).eco),0));ajustaValor(ht)}
 }
 
+/* o valor grande nunca passa da caixa branca (celular) */
+function ajustaValor(el){el.style.fontSize='';requestAnimationFrame(()=>{let f=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&f>14&&n<20){f-=1;n++;el.style.fontSize=f+'px'}})}
+addEventListener('resize',()=>{const h=$('heroTotal');if(h)ajustaValor(h)});
 /* cupons */
 function renderCups(){
   const L=[...D.cupons].sort((a,b)=>vencido(a)-vencido(b)||(a.validade||'9').localeCompare(b.validade||'9'));
