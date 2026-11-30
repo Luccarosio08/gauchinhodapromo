@@ -95,6 +95,8 @@ nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99
 .tag .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
 .cat{font-size:13px;font-weight:800;color:var(--mute)}
 .obs{font-size:13px;font-weight:700;color:var(--mute)}
+.pix{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:rgba(50,188,173,.16);color:#32bcad;font-size:13px;line-height:1.35}
+.pix b{font-weight:900}.pix b::before{content:"◆ ";font-size:11px}.pix small{font-size:12px;font-weight:700;color:var(--mute)}
 
 .tag h3{font-family:Nunito,sans-serif;font-weight:800;font-size:17px;line-height:1.3}
 
@@ -570,9 +572,10 @@ button,a,label,summary{touch-action:manipulation}
             <label>Preço com desconto (R$)<input class="inp" name="por" inputmode="decimal" required placeholder="199,90"></label>
           </div>
           <div class="two">
-            <label>Observação (opcional)<input class="inp" name="obs" maxlength="80" placeholder="Preço no Pix"></label>
+            <label>Observação (opcional)<input class="inp" name="obs" maxlength="80" placeholder="Ex.: Envio Full"></label>
             <label>Oferta válida até (opcional)<input class="inp" name="ate" type="date"></label>
           </div>
+          <label class="chk"><input type="checkbox" name="pix"> <span>Desconto só no Pix (aparece o selo "Preço no Pix" na oferta)</span></label>
           <label>Foto<input class="inp" name="foto" type="file" accept="image/*" style="padding-top:8px"></label>
           <p class="auto" id="fpAuto" aria-live="polite"></p>
           <div class="preview" id="fpPrev" aria-live="polite"></div>
@@ -764,11 +767,16 @@ function safeUrl(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x
 function safeImg(u){return /^data:image\//.test(u||'')||/^https:\/\//.test(u||'')||/^[\w-]+\.(webp|png|jpe?g)$/.test(u||'')?u:''}
 
 /* ofertas */
+const partesObs=p=>String(p.obs||'').split('·').map(x=>x.trim()).filter(Boolean);
+const ehPix=p=>partesObs(p).some(x=>/pix|à vista|a vista/i.test(x));
+const parcTxt=p=>partesObs(p).find(x=>/^ou R\$/i.test(x))||'';
+const pixHTML=p=>ehPix(p)?`<span class="pix"><b>Preço no Pix</b>${parcTxt(p)?`<small>${esc(parcTxt(p))}</small>`:''}</span>`:'';
+const obsResto=p=>partesObs(p).filter(x=>!/pix|à vista|a vista/i.test(x)&&!/^ou R\$/i.test(x)).map(x=>/^full$/i.test(x)?'Envio Full':x).join(' · ');
 function cardHTML(p,k,semId){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return `<article class="tag c2"${semId?'':` id="oferta-${+p.n}"`}>
     <div class="cimg"><img alt="${esc(p.nome)}" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" loading="lazy" decoding="async" width="300" height="300" referrerpolicy="no-referrer">${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}</div>
     <div class="body"><span class="cat">Nº ${+p.n} · ${esc(s.n)}</span><h3 title="${esc(p.nome)}">${esc(p.nome)}</h3>
       ${semPreco(p)?`<span class="nopreco">Confira o preço na Amazon</span>`:`${p.de>k.fin?`<s class="was2">${brl(p.de)}</s>`:''}
-      <span class="now">${brl(k.fin)}</span>`}
+      <span class="now">${brl(k.fin)}</span>${pixHTML(p)}`}
       ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}
       <a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta</a>
       <div class="clinks">${semPreco(p)?'<span></span>':`<button class="link" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}<button class="link" type="button" data-share="${esc(p.id)}">Compartilhar</button></div>
@@ -777,8 +785,8 @@ function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return
   <div class="fimg"><img alt="${esc(p.nome)}" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" fetchpriority="high" width="600" height="600" referrerpolicy="no-referrer"><span class="dest">Destaque do Gauchinho</span>${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}</div>
   <div class="fbody"><span class="cat"><span class="store s-${esc(p.loja)}">${esc(s.n)}</span> Nº ${+p.n} · ${esc(CATS[p.cat]||'Outros')}</span>
     <h3>${esc(p.nome)}</h3>
-    ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m?'<small>com cupom</small>':''}</div>`}
-    ${p.obs?`<span class="obs">${esc(p.obs)}</span>`:''}
+    ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m?'<small>com cupom</small>':''}</div>${pixHTML(p)}`}
+    ${obsResto(p)?`<span class="obs">${esc(obsResto(p))}</span>`:''}
     ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}
     <div class="frow">${k.eco>0?`<span class="save">Economize ${brl(k.eco)}</span>`:''}${semPreco(p)?'':`<span class="upd">Preço conferido ${quando(p.atualizado)}${p.ate?` · válida até ${dmy(p.ate)}`:''}</span>`}</div>
     <div class="acts"><a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta ${({ml:'no',amz:'na',sh:'na'})[p.loja]||'na'} ${esc(s.n)}</a>
@@ -1029,7 +1037,7 @@ document.addEventListener('click',e=>{
   else if(d.dp){const ex=D.produtos.find(p=>p.id===d.dp);D.produtos=D.produtos.filter(p=>p.id!==d.dp);persist();if(ex&&!ex._novo)mandar([{tipo:'tirar',oferta_id:d.dp}],null,'Oferta excluída para todo mundo')}
   else if(d.dc){const cc=D.cupons.find(c=>c.id===d.dc);D.cupons=D.cupons.filter(c=>c.id!==d.dc);if(cupF===d.dc)cupF=null;persist();if(cc)mandar([{tipo:'cupom_tirar',codigo:cc.codigo}],null,'Cupom excluído para todo mundo')}
   else if(d.ep){const p=D.produtos.find(x=>x.id===d.ep);if(!p)return;editP=p.id;fotoTmp=null;
-    fp.nome.value=p.nome;fp.link.value=p.link;fp.loja.value=p.loja;fp.cat.value=p.cat||'outros';fp.de.value=decStr(p.de);fp.por.value=decStr(p.por);fp.obs.value=p.obs||'';fp.ate.value=p.ate||'';catManual=true;lojaManual=true;$('fpAuto').textContent='';
+    fp.nome.value=p.nome;fp.link.value=p.link;fp.loja.value=p.loja;fp.cat.value=p.cat||'outros';fp.de.value=decStr(p.de);fp.por.value=decStr(p.por);fp.obs.value=partesObs(p).filter(x=>!/pix|à vista|a vista/i.test(x)).join(' · ');fp.pix.checked=ehPix(p);fp.ate.value=p.ate||'';catManual=true;lojaManual=true;$('fpAuto').textContent='';
     $('fpTitle').textContent='Editar oferta';$('fpBtn').textContent='Salvar alterações';$('fpCancel').hidden=false;prevP();fp.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(d.ec){const c=D.cupons.find(x=>x.id===d.ec);if(!c)return;editC=c.id;
     fc.codigo.value=c.codigo;fc.loja.value=c.loja;fc.tipo.value=c.tipo||'pct';fc.valor.value=decStr(c.valor);fc.minimo.value=decStr(c.minimo);fc.teto.value=decStr(c.teto);
@@ -1166,7 +1174,7 @@ function resetP(){fp.reset();catManual=false;lojaManual=false;$('fpAuto').textCo
 $('fpCancel').addEventListener('click',resetP);
 fp.addEventListener('submit',e=>{e.preventDefault();const de=num(fp.de.value),por=num(fp.por.value);
   if(!(de>0)||!(por>=0)||por>=de){toast('Confira os preços');return}
-  const base={nome:fp.nome.value.trim(),link:fp.link.value.trim(),loja:fp.loja.value,cat:fp.cat.value,de,por,obs:fp.obs.value.trim(),ate:fp.ate.value,atualizado:Date.now(),acabou:false};
+  const base={nome:fp.nome.value.trim(),link:fp.link.value.trim(),loja:fp.loja.value,cat:fp.cat.value,de,por,obs:[fp.pix.checked?'Preço no Pix':'',...fp.obs.value.split('·').map(x=>x.trim()).filter(x=>x&&!/pix|à vista|a vista/i.test(x))].filter(Boolean).join(' · ').slice(0,80),ate:fp.ate.value,atualizado:Date.now(),acabou:false};
   const campos={nome:base.nome,link:base.link,loja:base.loja,cat:base.cat,de,por,obs:base.obs,ate:base.ate},fotos=[];
   if(fotoTmp&&/^data:image\//.test(fotoTmp)){const nome='f-'+Date.now().toString(36)+'.jpg';fotos.push({nome,base64:fotoTmp.split(',')[1]});campos.foto=nome}
   else if(fotoTmp&&/^https:\/\//.test(fotoTmp))campos.foto=fotoTmp;
