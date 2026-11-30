@@ -95,6 +95,7 @@ nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99
 .tag .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
 .cat{font-size:13px;font-weight:800;color:var(--mute)}
 .obs{font-size:13px;font-weight:700;color:var(--mute)}
+.rank h3{margin:0 0 4px;font-size:17px}.rank{background:var(--soft);border-radius:14px;padding:14px 16px;margin:18px 0}.rank ol{margin:0 0 10px;padding-left:22px;display:grid;gap:6px;font-size:14px}.rank li{overflow-wrap:anywhere}.rank b{font-variant-numeric:tabular-nums}
 .pix{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:rgba(50,188,173,.16);color:#32bcad;font-size:13px;line-height:1.35}
 .pix b{font-weight:900}.pix b::before{content:"◆ ";font-size:11px}.pix small{font-size:12px;font-weight:700;color:var(--mute)}
 
@@ -584,6 +585,7 @@ button,a,label,summary{touch-action:manipulation}
             <button class="btn ghost" type="button" id="fpCancel" hidden>Cancelar</button>
           </div>
         </form>
+        <div id="rank" aria-live="polite"></div>
         <div class="list" id="lp"></div>
       </div>
       <div>
@@ -946,6 +948,7 @@ async function carregarConta(u){carregandoConta=false;user=u.id;emailUser=u.emai
   C={[u.id]:{nome:perfil.nome,email:emailUser,foto:perfil.foto||'',criado:Date.parse(perfil.criado)||Date.now()}};
   E={};try{const r=await SB.from('economia').select('oferta_id,nome,loja,pago,eco,quando');(r.data||[]).forEach(x=>{E[x.oferta_id]={t:Date.parse(x.quando)||Date.now(),nome:x.nome,loja:x.loja,pago:+x.pago,eco:+x.eco}})}catch(e){}
   isAdmin=false;try{const r=await SB.from('admins').select('user_id').eq('user_id',u.id).maybeSingle();isAdmin=!!(r.data&&r.data.user_id)}catch(e){}
+  if(isAdmin)carregarCliques();
   mostrarPainel();updTab();render();renderConta()}
 function entrar(){if(!armazenamentoOk)setTimeout(()=>toast('Seu navegador não vai guardar o login. Veja o aviso em Meu Perfil.'),2600);contaFoto=null;editing=false;delAsk=false;verif=null;recup=false;
   if(gateOn){showGate(false);location.hash='ofertas'}else renderConta()}
@@ -967,7 +970,9 @@ function showGate(on){gateOn=on;gateStep='escolha';$('gate').hidden=!on;document
 
 /* painel */
 function renderAdmin(){
-  $('lp').innerHTML=[...D.produtos].sort((a,b)=>(!!b.destaque-!!a.destaque)||b.t-a.t).map(p=>{const k=calc(p),ok=noAr(p),st=p.acabou?'acabou':ok?'no ar':'vencida',ck=K[p.id]||0;return `<div class="li${ok?'':' fora'}"><div class="lt"><b>Nº ${+p.n} · ${esc(p.nome)}</b><small><span class="st${ok?'':' x'}">${st}</span>${p.destaque?' · <b class="dl">destaque</b>':''} · ${ck} clique${ck===1?'':'s'} · ${esc(STORES[p.loja]?.n)} · ${brl(k.fin)} (-${k.pct}%)${k.m?' com '+esc(k.m.c.codigo):''} · conferido ${quando(p.atualizado)}</small></div>
+  const rk=$('rank');if(rk){const top=D.produtos.filter(p=>CK[p.id]).sort((a,b)=>CK[b.id]-CK[a.id]).slice(0,10),tot=Object.values(CK).reduce((a,b)=>a+b,0),th=Object.values(CKH).reduce((a,b)=>a+b,0);
+    rk.innerHTML=!ckOk?'':`<div class="rank"><h3>Mais clicadas (últimos 7 dias)</h3><p class="note" style="margin:0 0 8px">${tot} clique${tot===1?'':'s'} de visitantes em 7 dias · ${th} hoje. Seus próprios cliques não contam.</p>${top.length?`<ol>${top.map(p=>`<li><b>${CK[p.id]}</b> · Nº ${+p.n} · ${esc(p.nome)}${CKH[p.id]?` <small>(${CKH[p.id]} hoje)</small>`:''}</li>`).join('')}</ol>`:'<p class="note">Ainda sem cliques registrados.</p>'}<button class="mini" type="button" data-ckr>Atualizar</button></div>`}
+  $('lp').innerHTML=[...D.produtos].sort((a,b)=>(!!b.destaque-!!a.destaque)||b.t-a.t).map(p=>{const k=calc(p),ok=noAr(p),st=p.acabou?'acabou':ok?'no ar':'vencida',ck=ckOk?(CK[p.id]||0):(K[p.id]||0);return `<div class="li${ok?'':' fora'}"><div class="lt"><b>Nº ${+p.n} · ${esc(p.nome)}</b><small><span class="st${ok?'':' x'}">${st}</span>${p.destaque?' · <b class="dl">destaque</b>':''} · ${ck} clique${ck===1?'':'s'}${ckOk?` em 7 dias${CKH[p.id]?` (${CKH[p.id]} hoje)`:''}`:''} · ${esc(STORES[p.loja]?.n)} · ${brl(k.fin)} (-${k.pct}%)${k.m?' com '+esc(k.m.c.codigo):''} · conferido ${quando(p.atualizado)}</small></div>
     <div class="lb"><button class="mini" data-ok="${esc(p.id)}" title="Marca que o preço foi conferido agora">Preço confere</button><button class="mini" data-ac="${esc(p.id)}">${p.acabou?'Voltou':'Acabou'}</button><button class="mini" data-dest="${esc(p.id)}">${p.destaque?'Tirar destaque':'Destacar'}</button><button class="mini" data-ep="${esc(p.id)}">Editar</button><button class="mini" data-dup="${esc(p.id)}">Duplicar</button><button class="mini" data-dp="${esc(p.id)}">Excluir</button></div></div>`}).join('')||'<p class="note">Nenhuma oferta cadastrada.</p>';
   $('lc').innerHTML=D.cupons.map(c=>{const n=D.produtos.filter(p=>vale(c,p)).length;return `<div class="li"><div><b>${esc(c.codigo)} · ${esc(valTxt(c))}</b><small>${esc(STORES[c.loja]?.n)} · ${vencido(c)?'expirado':`vale em ${n} oferta${n===1?'':'s'}`}</small></div>
     <div style="display:flex;gap:6px"><button class="mini" data-ec="${esc(c.id)}">Editar</button><button class="mini" data-dc="${esc(c.id)}">Excluir</button></div></div>`}).join('')||'<p class="note">Nenhum cupom cadastrado.</p>';
@@ -1014,7 +1019,15 @@ addEventListener('popstate',route);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&gateOn)showGate(false)});
 
 /* cliques */
-document.addEventListener('click',e=>{const g=e.target.closest('a[data-clk]');if(g){K[g.dataset.clk]=(K[g.dataset.clk]||0)+1;save(CLQ,K);renderAdmin()}});
+document.addEventListener('click',e=>{const g=e.target.closest('a[data-clk]');if(!g)return;const id=String(g.dataset.clk).slice(0,80);
+  K[id]=(K[id]||0)+1;save(CLQ,K);
+  if(isAdmin)return;   // os cliques do dono não entram na contagem
+  const p=D.produtos.find(x=>x.id===id);
+  try{fetch(SB_URL+'/rest/v1/cliques',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({oferta_id:id,loja:p&&STORES[p.loja]?p.loja:null})}).catch(()=>{})}catch(err){}});
+/* contagem de cliques de todos os visitantes (só o administrador consegue ler) */
+let CK={},CKH={},ckOk=false;
+async function carregarCliques(){if(!isAdmin||!SB)return;try{const {data,error}=await SB.rpc('cliques_resumo',{dias:7});if(error)return;CK={};CKH={};(data||[]).forEach(r=>{CK[r.oferta_id]=+r.total||0;CKH[r.oferta_id]=+r.hoje||0});ckOk=true;renderAdmin()}catch(e){}}
+setInterval(()=>{if(isAdmin&&!document.hidden)carregarCliques()},5*60000);
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-priv]');if(a){e.preventDefault();privBack=gateOn?authMode:null;if(gateOn)showGate(false);if(location.hash==='#privacidade')route();else location.hash='privacidade'}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1047,6 +1060,7 @@ document.addEventListener('click',e=>{
     if(NO_APP)return toast('O Google não deixa entrar por dentro do app. Toque em ⋯ e escolha "Abrir no navegador".');
     b.disabled=true;b.lastChild.textContent='Abrindo o Google…';
     SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}}).then(({error})=>{if(error){b.disabled=false;b.lastChild.textContent='Continuar com o Google';toast('Não consegui abrir o Google. Tente de novo.')}})}
+  else if(b.hasAttribute('data-ckr')){carregarCliques();toast('Cliques atualizados')}
   else if(d.am){authMode=d.am;contaFoto=null;verif=null;recup=false;renderConta()}
   else if(d.gstep){verif=null;recup=false;if(d.gstep==='escolha')gateStep='escolha';else{authMode=d.gstep;gateStep='form'}contaFoto=null;renderConta();$('gate').scrollTop=0}
   else if(b.hasAttribute('data-reenviar')){if(!verif||!SB||Date.now()-verif.envio<COD_ESPERA*1000)return;const v=verif;
