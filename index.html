@@ -723,14 +723,14 @@ let authMode='criar',contaFoto=null,editing=false,delAsk=false;
    com o modelo de e-mail usando {{ .Token }}; confirmar = supabase.auth.verifyOtp({email,token,type:'email'}).
    Esqueci a senha = supabase.auth.resetPasswordForEmail(email) + verifyOtp({email,token,type:'recovery'})
    + supabase.auth.updateUser({password}). */
-const PROTOTIPO=false,COD_MIN=60,COD_ESPERA=60,COD_TENT=5;
+const PROTOTIPO=false,COD_MIN=60,COD_ESPERA=30,COD_TENT=5;
 let verif=null,recup=false,verifTimer=null;
 function novoCodigo(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1000000).padStart(6,'0')}
 function enviarCodigo(){verif.envio=Date.now()}
 function iniciarVerif(modo,email,dados){verif={modo,email,dados};enviarCodigo();recup=false;renderConta();tickVerif();
   setTimeout(()=>{const i=document.querySelector('#fv [name=codigo]');if(i)i.focus()},60)}
 function tickVerif(){clearInterval(verifTimer);verifTimer=setInterval(()=>{const b=document.querySelector('[data-reenviar]');if(!verif||!b){clearInterval(verifTimer);return}
-  const f=Math.max(0,COD_ESPERA-Math.floor((Date.now()-verif.envio)/1000));b.disabled=f>0;b.textContent=f>0?`Reenviar e-mail em ${f}s`:'Reenviar e-mail'},500)}
+  const f=Math.max(0,COD_ESPERA-Math.floor((Date.now()-verif.envio)/1000));b.disabled=f>0;b.textContent=f>0?`Reenviar código em ${f}s`:'Reenviar código'},500)}
 function mascEmail(e){const [a,d]=e.split('@');return (a.length<=2?a[0]+'*':a.slice(0,2)+'*'.repeat(Math.min(6,a.length-2)))+'@'+d}
 const GUEST='gauchinho-convidado-v1';let gateOn=false,gateStep='escolha',privBack=null;
 
@@ -897,17 +897,17 @@ function renderConta(){
     <div class="guest" style="margin:12px 0 18px"><b style="color:inherit">Você está como convidado.</b> Crie sua conta para registrar as suas compras e ver quanto você já economizou. Se já tem conta, é só entrar.</div>
     <div style="display:grid;gap:10px;max-width:420px"><button class="btn go big" type="button" data-open="criar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Criar conta</button><button class="btn ghost big" type="button" data-open="entrar">Entrar</button></div></div>`;return}
   if(!user&&verif){const sn=verif.modo==='senha';
-    box.innerHTML=`<button class="back" type="button" data-vback>← ${sn?'Voltar':'Trocar e-mail'}</button><div class="auth"><h2 class="h2">${sn?'Criar nova senha':'Confirme seu e-mail'}</h2>
-    <p class="note" style="margin:0">${verif.link?'Crie a sua senha nova abaixo.':`Mandamos um e-mail para <b style="color:inherit">${esc(mascEmail(verif.email))}</b>. Clique no link do e-mail ou digite aqui o código que veio nele. Se não achar, olhe a caixa de spam.`}</p>
+    box.innerHTML=`<button class="back" type="button" data-vback>← ${sn?'Voltar':'Trocar e-mail'}</button><div class="auth"><h2 class="h2">${sn?(verif.link?'Criar nova senha':'Digite o código'):'Confirme seu e-mail'}</h2>
+    <p class="note" style="margin:0">${verif.link?'Código confirmado! Agora crie a sua senha nova.':sn?`Mandamos um código para <b style="color:inherit">${esc(mascEmail(verif.email))}</b>. Digite ele aqui. Se não achar o e-mail, olhe a caixa de spam.`:`Mandamos um e-mail para <b style="color:inherit">${esc(mascEmail(verif.email))}</b>. Clique no link do e-mail ou digite aqui o código que veio nele. Se não achar, olhe a caixa de spam.`}</p>
     ${PROTOTIPO?`<div class="protocod"><b>Modo protótipo:</b> aqui o e-mail ainda não é enviado. Quando o site for lançado, o código chega no e-mail da pessoa. Código de teste: <code>${verif.codigo}</code></div>`:''}
     <form class="box" id="fv" novalidate>
-      ${verif.link?'':`<label>Código do e-mail<input class="inp codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*" placeholder="000000"></label>`}
-      ${sn?`<label>Nova senha<input class="inp pw" name="senha" type="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres"></label>
+      ${verif.link?'':`<label>Código do e-mail<input class="inp codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*" placeholder="00000000"></label>`}
+      ${sn&&verif.link?`<label>Nova senha<input class="inp pw" name="senha" type="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres"></label>
       <label>Confirmar nova senha<input class="inp pw" name="senha2" type="password" autocomplete="new-password"></label>
       <label class="chk"><input type="checkbox" data-showpw> Mostrar senha</label>`:''}
       <p class="err" id="fvErr" role="alert"></p>
-      <button class="btn go" type="submit">${sn?'Salvar nova senha':'Confirmar e criar conta'}</button>
-      ${verif.link?'':`<button class="btn ghost" type="button" data-reenviar disabled>Reenviar e-mail em ${COD_ESPERA}s</button>`}
+      <button class="btn go" type="submit">${sn?(verif.link?'Salvar nova senha':'Confirmar código'):'Confirmar e criar conta'}</button>
+      ${verif.link?'':`<button class="btn ghost" type="button" data-reenviar disabled>Reenviar código em ${COD_ESPERA}s</button>`}
     </form></div>`;return}
   if(!user&&recup){box.innerHTML=`<button class="back" type="button" data-rback>← Voltar para entrar</button><div class="auth"><h2 class="h2">Esqueci minha senha</h2>
     <p class="note" style="margin:0">Digite o e-mail da sua conta. Vamos mandar um e-mail para você criar uma senha nova.</p>
@@ -1077,7 +1077,7 @@ document.addEventListener('click',e=>{
   else if(d.gstep){verif=null;recup=false;if(d.gstep==='escolha')gateStep='escolha';else{authMode=d.gstep;gateStep='form'}contaFoto=null;renderConta();$('gate').scrollTop=0}
   else if(b.hasAttribute('data-reenviar')){if(!verif||!SB||Date.now()-verif.envio<COD_ESPERA*1000)return;const v=verif;
     (v.modo==='senha'?SB.auth.resetPasswordForEmail(v.email,{redirectTo:location.origin+'/'}):SB.auth.resend({type:'signup',email:v.email,options:{emailRedirectTo:location.origin+'/'}}))
-      .then(({error})=>{if(error){toast(msgErro(error));return}enviarCodigo();renderConta();tickVerif();toast('Mandamos outro e-mail')})}
+      .then(({error})=>{if(error){toast(msgErro(error));return}enviarCodigo();renderConta();tickVerif();toast('Mandamos um código novo. Use sempre o último que chegar.')})}
   else if(b.hasAttribute('data-vback')){const m=verif&&verif.modo;verif=null;if(m==='senha')recup=true;renderConta()}
   else if(b.hasAttribute('data-esqueci')){recup=true;renderConta()}
   else if(b.hasAttribute('data-rback')){recup=false;authMode='entrar';renderConta()}
@@ -1111,10 +1111,13 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fv'&&f.
       if(error&&!/not found/i.test(error.message||''))return err(msgErro(error));
       iniciarVerif('senha',email,null);toast('Se existir conta com esse e-mail, o e-mail já está a caminho');return}
     if(!verif)return;const sn=verif.modo==='senha';
-    if(sn){const s1=f.senha.value;if(s1.length<8)return err('A senha precisa ter pelo menos 8 caracteres');if(s1!==f.senha2.value)return err('As senhas não são iguais')}
     if(!verif.link){const cod=(f.codigo.value||'').replace(/\D/g,'');if(cod.length<6)return err('Digite o código que veio no e-mail');
-      const {error}=await SB.auth.verifyOtp({email:verif.email,token:cod,type:sn?'recovery':'email'});if(error)return err(msgErro(error))}
-    if(sn){const {error}=await SB.auth.updateUser({password:f.senha.value});if(error)return err(msgErro(error));toast('Senha nova salva. Bem-vindo de volta!')}
+      const {error}=await SB.auth.verifyOtp({email:verif.email,token:cod,type:sn?'recovery':'email'});if(error)return err(/expired|invalid/i.test(error.message||'')?'Código errado ou vencido. Confira o e-mail ou peça outro.':msgErro(error));
+      if(sn){verif.link=true;renderConta();return}}   // passo 2: agora libera a senha nova
+    if(sn){const s1=f.senha.value;if(s1.length<8)return err('A senha precisa ter pelo menos 8 caracteres');if(s1!==f.senha2.value)return err('As senhas não são iguais');
+      const {error}=await SB.auth.updateUser({password:s1});if(error)return err(msgErro(error));
+      try{const {data}=await SB.auth.getUser();if(data&&data.user)await carregarConta(data.user)}catch(e){}
+      toast('Senha nova salva. Bem-vindo de volta!')}
     else toast('E-mail confirmado! Bem-vindo ao Gauchinho!');
     verif=null;entrar()}
   finally{btn.disabled=false}});
@@ -1318,7 +1321,7 @@ async function mandar(acoes,fotos,msg){toast('Enviando…');
 /* login: reage a entrar, sair, link de confirmação e link de senha nova */
 if(SB){SB.auth.onAuthStateChange((ev,ses)=>{setTimeout(async()=>{try{
   if(ev==='PASSWORD_RECOVERY'){recup=false;verif={modo:'senha',email:(ses&&ses.user&&ses.user.email)||'',link:true,envio:Date.now()};if(ses&&ses.user&&ses.user.id!==user)await carregarConta(ses.user);user=null;location.hash='conta';renderConta();return}
-  if(verif&&verif.link)return;
+  if(verif&&(verif.link||verif.modo==='senha'))return;
   if(ses&&ses.user){if(ses.user.id!==user){await carregarConta(ses.user);if(veioDoEmail&&ev!=='TOKEN_REFRESHED'){location.hash='conta';toast('E-mail confirmado! Bem-vindo ao Gauchinho!')}}}
   else if(user)limparConta()}finally{if(carregandoConta&&(ev==='INITIAL_SESSION'||ev==='SIGNED_OUT')){carregandoConta=false;if(!user)renderConta()}}},0)})}
 if(carregandoConta)setTimeout(()=>{if(carregandoConta){carregandoConta=false;if(!user)renderConta()}},6000);
