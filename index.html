@@ -96,8 +96,10 @@ nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99
 .tag .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
 .cat{font-size:13px;font-weight:800;color:var(--mute)}
 .obs{font-size:13px;font-weight:700;color:var(--mute)}
+.prazo{display:inline-flex;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:var(--yels);color:light-dark(#7a5c00,#ffcd00);font-size:13px;font-weight:800;line-height:1.35}
+.prazo.urg{background:light-dark(#fde8e6,rgba(218,41,28,.2));color:var(--red)}
 .rank h3{margin:0 0 4px;font-size:17px}.rank{background:var(--soft);border-radius:14px;padding:14px 16px;margin:18px 0}.rank ol{margin:0 0 10px;padding-left:22px;display:grid;gap:6px;font-size:14px}.rank li{overflow-wrap:anywhere}.rank b{font-variant-numeric:tabular-nums}
-.pix{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:rgba(50,188,173,.16);color:#32bcad;font-size:13px;line-height:1.35}
+.pix{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:light-dark(#e3f6f4,rgba(50,188,173,.16));color:light-dark(#0f7a6e,#32bcad);font-size:13px;line-height:1.35}
 .pix b{font-weight:900}.pix b::before{content:"◆ ";font-size:11px}.pix small{font-size:12px;font-weight:700;color:var(--mute)}
 
 .tag h3{font-family:Nunito,sans-serif;font-weight:800;font-size:17px;line-height:1.3}
@@ -761,6 +763,11 @@ function quando(ts){if(!ts)return '';const d=new Date(ts),h=new Date(),hm=d.toLo
   const dia=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),df=Math.round((dia(h)-dia(d))/864e5);
   return df<=0?`hoje às ${hm}`:df===1?`ontem às ${hm}`:`em ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}`}
 const dmy=v=>{const [y,m,d]=v.split('-');return `${d}/${m}`};
+/* quanto falta para a oferta acabar (quando tem data "válida até") */
+const diasAte=v=>{if(!v)return null;const [y,m,d]=v.split('-').map(Number),h=new Date();return Math.round((new Date(y,m-1,d)-new Date(h.getFullYear(),h.getMonth(),h.getDate()))/864e5)};
+const prazoHTML=p=>{const n=diasAte(p.ate);if(n===null||n<0||p.acabou)return '';
+  const t=n===0?'Acaba hoje':n===1?'Acaba amanhã':n<7?`Acaba em ${n} dias`:`Válida até ${dmy(p.ate)}`;
+  return `<span class="prazo${n<=1?' urg':''}" title="Oferta válida até ${dmy(p.ate)}">⏳ ${t}</span>`};
 const linkOferta=p=>location.href.split('#')[0]+'#oferta-'+p.n;
 function fmtData(v){if(!v)return 'Sem validade';const [y,m,d]=v.split('-');return `Válido até ${d}/${m}/${y}`}
 
@@ -782,7 +789,7 @@ function cardHTML(p,k,semId){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];retu
     <div class="cimg"><img alt="${esc(p.nome)}" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" loading="lazy" decoding="async" width="300" height="300" referrerpolicy="no-referrer">${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}</div>
     <div class="body"><span class="cat">Nº ${+p.n} · ${esc(s.n)}</span><h3 title="${esc(p.nome)}">${esc(p.nome)}</h3>
       ${semPreco(p)?`<span class="nopreco">Confira o preço na Amazon</span>`:`${p.de>k.fin?`<s class="was2">${brl(p.de)}</s>`:''}
-      <span class="now">${brl(k.fin)}</span>${pixHTML(p)}`}
+      <span class="now">${brl(k.fin)}</span>${pixHTML(p)}`}${prazoHTML(p)}
       ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}
       <a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta</a>
       <div class="clinks">${semPreco(p)?'<span></span>':`<button class="link" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}<button class="link" type="button" data-share="${esc(p.id)}">Compartilhar</button></div>
@@ -791,10 +798,10 @@ function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return
   <div class="fimg"><img alt="${esc(p.nome)}" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" fetchpriority="high" width="600" height="600" referrerpolicy="no-referrer"><span class="dest">Destaque do Gauchinho</span>${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}</div>
   <div class="fbody"><span class="cat"><span class="store s-${esc(p.loja)}">${esc(s.n)}</span> Nº ${+p.n} · ${esc(CATS[p.cat]||'Outros')}</span>
     <h3>${esc(p.nome)}</h3>
-    ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m?'<small>com cupom</small>':''}</div>${pixHTML(p)}`}
+    ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m?'<small>com cupom</small>':''}</div>${pixHTML(p)}`}${prazoHTML(p)}
     ${obsResto(p)?`<span class="obs">${esc(obsResto(p))}</span>`:''}
     ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}
-    <div class="frow">${k.eco>0?`<span class="save">Economize ${brl(k.eco)}</span>`:''}${semPreco(p)?'':`<span class="upd">Preço conferido ${quando(p.atualizado)}${p.ate?` · válida até ${dmy(p.ate)}`:''}</span>`}</div>
+    <div class="frow">${k.eco>0?`<span class="save">Economize ${brl(k.eco)}</span>`:''}${semPreco(p)?'':`<span class="upd">Preço conferido ${quando(p.atualizado)}</span>`}</div>
     <div class="acts"><a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta ${({ml:'no',amz:'na',sh:'na'})[p.loja]||'na'} ${esc(s.n)}</a>
     ${semPreco(p)?'':`<button class="btn ghost" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}</div>
     <button class="link" type="button" data-share="${esc(p.id)}">Compartilhar oferta</button>
@@ -926,7 +933,7 @@ function renderConta(){
       ${cr?`<label class="chk"><input type="checkbox" name="aceite"> <span>Li e aceito a <a href="#privacidade" data-priv>Política de privacidade</a></span></label>`:''}
       <p class="err" id="faErr" role="alert"></p>
       <button class="btn go" type="submit">${cr?'Criar conta':'Entrar'}</button>
-      ${cr?'':'<p class="note" style="margin:0;text-align:center">Esqueceu a senha? Fale com a gente pelo contato no rodapé do site.</p>'}
+      ${cr?'':'<button class="link" type="button" data-esqueci style="justify-self:center">Esqueci minha senha</button>'}
     </form>${dicaNavegador()}</div>`+(gateOn?'<div class="or"><span>ou</span></div><button class="btn ghost" type="button" data-guest>Continuar como convidado</button>':'');return}
   const u=C[user];
   if(editing){box.innerHTML=`<div class="auth"><h2 class="h2" style="margin-bottom:16px">Editar perfil</h2>
