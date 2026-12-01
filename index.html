@@ -116,6 +116,15 @@ nav.tabs .ti{flex:none;opacity:.9}nav.tabs a[aria-current] .ti,nav.tabs a.on .ti
 @container (max-width:330px){.clinks:not(.so1){grid-template-columns:1fr 46px}.bt2.shr span{display:none}.bt2{padding:0 6px}}
 .feat .clinks{margin-top:12px}.feat .bt2{min-height:48px;font-size:16px}
 @media(max-width:700px){.c2 .clinks:not(.so1){grid-template-columns:1fr 46px}.c2 .bt2{min-height:38px;font-size:13px;padding:0 6px;gap:4px}.c2 .bt2 svg{width:15px;height:15px}.c2 .bt2.shr span{display:none}}
+.sem{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;padding:16px 12px 8px;text-align:center}
+.sem-balao{position:relative;max-width:420px;margin:0 0 18px;padding:16px 22px;background:#fff;color:#1d1d1d;border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.18);animation:semBalao .5s cubic-bezier(.2,1.6,.4,1) .25s both}
+.sem-balao:after{content:"";position:absolute;left:50%;bottom:-16px;margin-left:-14px;border:14px solid transparent;border-top:18px solid #fff;border-bottom:0}
+.sem-balao b{display:block;font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(19px,2.4vw,24px);line-height:1.2;color:#da291c}
+.sem-balao span{display:block;margin-top:6px;font-size:15.5px;font-weight:700;color:#444}
+.sem-gaucho{width:auto;height:clamp(230px,38vh,340px);filter:drop-shadow(0 14px 14px rgba(0,0,0,.35));animation:semGaucho .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes semGaucho{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes semBalao{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sem-balao,.sem-gaucho{animation:none}}
 .prova{display:block;margin:3px 0 2px;font-size:12.5px;font-weight:700;color:var(--mute)}.prova b{color:light-dark(#b7791f,#f5c04a);font-weight:900}
 .nova{position:absolute;left:10px;bottom:10px;background:#e8412c;color:#fff;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .menor{display:inline-flex;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:light-dark(#e6f4ea,rgba(52,168,83,.16));color:light-dark(#137333,#6fd08c);font-size:12.5px;font-weight:800}
@@ -916,7 +925,7 @@ function renderGrid(){
   const G=Lg.slice(0,mostrar),resto=Lg.length-G.length;
   $('ofTitulo').textContent=semFiltro?'Ofertas de hoje':`${L.length} oferta${L.length===1?'':'s'} encontrada${L.length===1?'':'s'}`;
   $('secHead').hidden=false;
-  const nc=matchMedia('(max-width:700px)').matches?2:4,vag=semFiltro&&G.length&&!resto?Math.max(nc-G.length,(nc-G.length%nc)%nc):0;$('grid').innerHTML=G.length?G.map(({p,k})=>cardHTML(p,k)).join('')+Array.from({length:vag},(_,i)=>`<div class="vaga" aria-hidden="true"><img src="logo-gauchinho.webp" alt="" width="64" height="64"><span>Próxima oferta ${G.length+i+1}<small>em breve, tchê!</small></span></div>`).join(''):(fe?'':`<div class="empty"><img src="logo-gauchinho.webp" alt="" width="96" height="96" loading="lazy"><b>${D.produtos.some(noAr)?'Bah, não achei nada com isso, tchê!':'Tô caçando ofertas novas, tchê!'}</b><span>${D.produtos.some(noAr)?'Tenta outra palavra ou tira algum filtro.':'Volta daqui a pouco que já tem promoção nova.'}</span></div>`);
+  const nc=matchMedia('(max-width:700px)').matches?2:4,vag=semFiltro&&G.length&&!resto?Math.max(nc-G.length,(nc-G.length%nc)%nc):0;$('grid').innerHTML=G.length?G.map(({p,k})=>cardHTML(p,k)).join('')+Array.from({length:vag},(_,i)=>`<div class="vaga" aria-hidden="true"><img src="logo-gauchinho.webp" alt="" width="64" height="64"><span>Próxima oferta ${G.length+i+1}<small>em breve, tchê!</small></span></div>`).join(''):(fe?'':`<div class="sem" role="status"><p class="sem-balao"><b>${D.produtos.some(noAr)?'Bah, não achei nada com isso, tchê!':'Tô caçando ofertas novas, tchê!'}</b><span>${D.produtos.some(noAr)?'Tenta outra palavra ou tira algum filtro.':'Volta daqui a pouco que já tem promoção nova.'}</span></p><img class="sem-gaucho" src="gauchinho-corpo.webp" alt="Gauchinho da Promo" width="418" height="640" loading="lazy" decoding="async"></div>`);
   $('maisBox').innerHTML=resto>0?`<div class="mais"><button class="btn go" type="button" data-mais>Carregar mais ofertas</button><span class="note">Mostrando ${G.length} de ${Lg.length} ofertas</span></div>`:'';
   renderCupBand();heroStats();
 }
@@ -1135,7 +1144,7 @@ function route(){let v=location.hash.slice(1);if(v==='economia')v='conta';
   if(v==='painel')mostrarPainel();
   heroStats();
   if(v==='conta'&&user){save(ecoKey()+':visto',Date.now());const n=$('ecoCount');n.hidden=true}
-  const hero=document.querySelector('.hero2'),semHero=v==='conta';if(hero)hero.hidden=semHero;if(semHero&&!gateOn){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));setTimeout(()=>window.scrollTo(0,0),30)}
+  const hero=document.querySelector('.hero2'),semHero=v==='conta'||v==='painel';if(hero)hero.hidden=semHero;if(semHero&&!gateOn){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));setTimeout(()=>window.scrollTo(0,0),30)}
   document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 function focoOferta(n){const p=D.produtos.find(x=>+x.n===n);
   if(!p||!noAr(p)){setTimeout(()=>toast(p?'Essa oferta já acabou. Veja as outras, tchê!':'Oferta não encontrada'),60);return}
