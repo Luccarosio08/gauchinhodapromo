@@ -100,7 +100,11 @@ nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99
 .prazo{display:inline-flex;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:var(--yels);color:light-dark(#7a5c00,#ffcd00);font-size:13px;font-weight:800;line-height:1.35}
 .prazo.urg{background:light-dark(#fde8e6,rgba(218,41,28,.2));color:var(--red)}
 .rank h3{margin:0 0 4px;font-size:17px}.rank{background:var(--soft);border-radius:14px;padding:14px 16px;margin:18px 0}.rank ol{margin:0 0 10px;padding-left:22px;display:grid;gap:6px;font-size:14px}.rank li{overflow-wrap:anywhere}.rank b{font-variant-numeric:tabular-nums}
-.cupml{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:light-dark(#fff4d6,rgba(255,196,0,.14));color:light-dark(#8a5a00,#ffcf4d);font-size:13px;line-height:1.35}.cupml b{font-weight:900}.cupml small{font-size:12px;font-weight:700;color:var(--mute)}
+.cupml{--cb:light-dark(#fff6dc,#2c2412);--cl:light-dark(#e9b200,#ffc400);position:relative;display:inline-flex;align-items:stretch;align-self:flex-start;margin:6px 0 2px;border:1.5px dashed var(--cl);border-radius:10px;background:var(--cb);overflow:hidden;line-height:1.2}
+.cupml .ct{display:flex;align-items:center;padding:0 9px;background:var(--cl);color:#2a1d00;font-size:11px;font-weight:900;letter-spacing:.08em}
+.cupml .cv{display:flex;flex-direction:column;justify-content:center;padding:5px 11px 5px 10px}
+.cupml .cv b{font-size:16px;font-weight:900;color:light-dark(#7a4f00,#ffd34d)}
+.cupml .cv small{font-size:11.5px;font-weight:600;color:var(--mute)}
 .pix{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:light-dark(#e3f6f4,rgba(50,188,173,.16));color:light-dark(#0f7a6e,#32bcad);font-size:13px;line-height:1.35}
 .pix b{font-weight:900}.pix b::before{content:"◆ ";font-size:11px}.pix small{font-size:12px;font-weight:700;color:var(--mute)}
 
@@ -801,7 +805,7 @@ function cardHTML(p,k,semId){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];retu
     <div class="body"><span class="cat">Nº ${+p.n} · ${esc(s.n)}</span><h3 title="${esc(p.nome)}">${esc(p.nome)}</h3>
       ${semPreco(p)?`<span class="nopreco">Confira o preço na Amazon</span>`:`${p.de>k.fin?`<s class="was2">${brl(p.de)}</s>`:''}
       <span class="now">${brl(k.fin)}</span>${pixHTML(p)}`}${prazoHTML(p)}
-      ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}${k.mc?`<span class="cupml" title="Cupom sem código: toque em Aplicar na página do produto"><b>🎟️ Com cupom: ${brl(k.mc.fin)}</b><small>o cupom pode já ter acabado</small></span>`:''}
+      ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}${k.mc?`<span class="cupml" title="Cupom sem código: toque em Aplicar na página do produto"><span class="ct">CUPOM</span><span class="cv"><b>${brl(k.mc.fin)}</b><small>enquanto durar</small></span></span>`:''}
       <a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta</a>
       <div class="clinks">${semPreco(p)?'<span></span>':`<button class="link" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}<button class="link" type="button" data-share="${esc(p.id)}">Compartilhar</button></div>
     </div></article>`}
@@ -811,7 +815,7 @@ function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return
     <h3>${esc(p.nome)}</h3>
     ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m?'<small>com cupom</small>':''}</div>${pixHTML(p)}`}${prazoHTML(p)}
     ${obsResto(p)?`<span class="obs">${esc(obsResto(p))}</span>`:''}
-    ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}${k.mc?`<span class="cupml"><b>🎟️ Com cupom: ${brl(k.mc.fin)}</b><small>toque em “Aplicar” na página · o cupom pode já ter acabado</small></span>`:''}
+    ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}${k.mc?`<span class="cupml"><span class="ct">CUPOM</span><span class="cv"><b>${brl(k.mc.fin)}</b><small>toque em “Aplicar” na página · enquanto durar</small></span></span>`:''}
     <div class="frow">${k.eco>0?`<span class="save">Economize ${brl(k.eco)}</span>`:''}${semPreco(p)?'':`<span class="upd">Preço conferido ${quando(p.atualizado)}</span>`}</div>
     <div class="acts"><a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta ${({ml:'no',amz:'na',sh:'na'})[p.loja]||'na'} ${esc(s.n)}</a>
     ${semPreco(p)?'':`<button class="btn ghost" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}</div>
