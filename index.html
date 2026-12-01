@@ -764,7 +764,7 @@ function cupProd(p){const t=partesObsC(p).find(x=>/com cupom/i.test(x));if(!t)re
 const partesObsC=p=>String(p.obs||'').split('·').map(x=>x.trim()).filter(Boolean);
 function calc(p){if(semPreco(p))return {m:null,fin:+p.por||0,eco:0,pct:0};let m=null;for(const c of D.cupons){if(!vale(c,p))continue;const d=descCupom(c,p.por);if(d>0&&(!m||d>m.d))m={c,d}}
   let mc=p.loja==='ml'?cupProd(p):null;if(mc&&m&&m.d>=mc.d)mc=null;if(mc)m=null;
-  const fin=r2(p.por-(m?m.d:mc?mc.d:0));return {m,mc,fin,eco:r2(p.de-fin),pct:p.de>0?Math.round((1-fin/p.de)*100):0}}
+  const fin=r2(p.por-(m?m.d:0));if(mc)mc.fin=r2(p.por-mc.d);return {m,mc,fin,eco:r2(p.de-fin),pct:p.de>0?Math.round((1-fin/p.de)*100):0}}
 const valTxt=c=>c.tipo==='valor'?`${brl(c.valor)} OFF`:`${String(c.valor).replace('.',',')}% OFF`;
 function regras(c){const r=[c.cats?.length?'Só em '+c.cats.map(k=>CATS[k]||k).join(', '):'Toda a loja'];
   r.push(c.minimo>0?'Acima de '+brl(c.minimo):'Sem mínimo');if(c.tipo==='pct'&&c.teto>0)r.push('Até '+brl(c.teto)+' de desconto');return r}
@@ -801,7 +801,7 @@ function cardHTML(p,k,semId){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];retu
     <div class="body"><span class="cat">Nº ${+p.n} · ${esc(s.n)}</span><h3 title="${esc(p.nome)}">${esc(p.nome)}</h3>
       ${semPreco(p)?`<span class="nopreco">Confira o preço na Amazon</span>`:`${p.de>k.fin?`<s class="was2">${brl(p.de)}</s>`:''}
       <span class="now">${brl(k.fin)}</span>${pixHTML(p)}`}${prazoHTML(p)}
-      ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}${k.mc?`<span class="cupml" title="Cupom sem código: toque em Aplicar na página do produto"><b>🎟️ Cupom −${brl(k.mc.d)}</b><small>já no preço · aplicar no ML</small></span>`:''}
+      ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}${k.mc?`<span class="cupml" title="Cupom sem código: toque em Aplicar na página do produto"><b>🎟️ Com cupom: ${brl(k.mc.fin)}</b><small>o cupom pode já ter acabado</small></span>`:''}
       <a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta</a>
       <div class="clinks">${semPreco(p)?'<span></span>':`<button class="link" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}<button class="link" type="button" data-share="${esc(p.id)}">Compartilhar</button></div>
     </div></article>`}
@@ -809,9 +809,9 @@ function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return
   <div class="fimg"><img alt="${esc(p.nome)}" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" fetchpriority="high" width="600" height="600" referrerpolicy="no-referrer"><span class="dest">Destaque do Gauchinho</span>${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}</div>
   <div class="fbody"><span class="cat"><span class="store s-${esc(p.loja)}">${esc(s.n)}</span> Nº ${+p.n} · ${esc(CATS[p.cat]||'Outros')}</span>
     <h3>${esc(p.nome)}</h3>
-    ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m||k.mc?'<small>com cupom</small>':''}</div>${pixHTML(p)}`}${prazoHTML(p)}
+    ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m?'<small>com cupom</small>':''}</div>${pixHTML(p)}`}${prazoHTML(p)}
     ${obsResto(p)?`<span class="obs">${esc(obsResto(p))}</span>`:''}
-    ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}${k.mc?`<div class="cupom"><span>Cupom do Mercado Livre −${brl(k.mc.d)}<span class="r">Sem código: toque em “Aplicar” na página do produto</span></span></div>`:''}
+    ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}${k.mc?`<span class="cupml"><b>🎟️ Com cupom: ${brl(k.mc.fin)}</b><small>toque em “Aplicar” na página · o cupom pode já ter acabado</small></span>`:''}
     <div class="frow">${k.eco>0?`<span class="save">Economize ${brl(k.eco)}</span>`:''}${semPreco(p)?'':`<span class="upd">Preço conferido ${quando(p.atualizado)}</span>`}</div>
     <div class="acts"><a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta ${({ml:'no',amz:'na',sh:'na'})[p.loja]||'na'} ${esc(s.n)}</a>
     ${semPreco(p)?'':`<button class="btn ghost" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}</div>
