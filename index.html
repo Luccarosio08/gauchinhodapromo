@@ -104,6 +104,15 @@ nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99
 nav.tabs .ti{flex:none;opacity:.9}nav.tabs a[aria-current] .ti,nav.tabs a.on .ti{opacity:1}
 @media(max-width:400px){nav.tabs a{gap:5px;padding:0 11px}nav.tabs .ti{width:16px;height:16px}}
 .pbusca{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 10px}.pb-q{position:relative;flex:1 1 240px;margin:0}.pb-q svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}.pb-q .inp{padding-left:38px;margin:0}#lpF{flex:0 0 auto;width:auto;margin:0}#lpN{flex-basis:100%;margin:0}
+.clinks{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;margin-top:8px}.clinks.so1{grid-template-columns:1fr}
+.bt2{min-height:42px;gap:6px;padding:0 10px;font-size:14.5px;font-weight:900;border-radius:12px;cursor:pointer;transition:transform .08s,filter .15s;white-space:nowrap}
+.bt2 svg{flex:none}.bt2:hover{filter:brightness(1.07)}.bt2:active{transform:translateY(3px);box-shadow:none!important}
+.bt2.buy{background:#ffcd00;color:#2a1d00;box-shadow:0 4px 0 #c99f00}
+.bt2.buy[aria-pressed=true]{background:#007a33;color:#fff;box-shadow:0 4px 0 #004d20}
+.bt2.shr{background:#1f7ae0;color:#fff;box-shadow:0 4px 0 #1559a8}
+.bt2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.feat .clinks{margin-top:12px}.feat .bt2{min-height:48px;font-size:16px}
+@media(max-width:700px){.c2 .clinks:not(.so1){grid-template-columns:1fr 46px}.c2 .bt2{min-height:38px;font-size:13px;padding:0 6px;gap:4px}.c2 .bt2 svg{width:15px;height:15px}.c2 .bt2.shr span{display:none}}
 .prova{display:block;margin:3px 0 2px;font-size:12.5px;font-weight:700;color:var(--mute)}.prova b{color:light-dark(#b7791f,#f5c04a);font-weight:900}
 .nova{position:absolute;left:10px;bottom:10px;background:#e8412c;color:#fff;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .menor{display:inline-flex;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:light-dark(#e6f4ea,rgba(52,168,83,.16));color:light-dark(#137333,#6fd08c);font-size:12.5px;font-weight:800}
@@ -856,6 +865,7 @@ function nomeBonito(n,max=46){let t=String(n||'').replace(/[“”"]/g,'"').repl
 /* prova social: nota e vendas que o robô leu no Mercado Livre */
 const vendTxt=v=>v>=1000?`+${Math.floor(v/1000).toLocaleString('pt-BR')} mil vendidos`:`+${v} vendidos`;
 const provaHTML=p=>p.nota>0||p.vendas>=10?`<span class="prova">${p.nota>0?`<b>★ ${p.nota.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</b>`:''}${p.nota>0&&p.vendas>=10?' · ':''}${p.vendas>=10?vendTxt(p.vendas):''}</span>`:'';
+const IC_BAG='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',IC_OK='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',IC_SH='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg>';
 /* oferta nova: achada nas últimas 24 horas */
 const novaHTML=p=>{const h=(Date.now()-(p.criado||0))/36e5;if(!p.criado||h<0||h>24)return '';return `<span class="nova">🔥 Nova · ${h<1?'agora':`há ${Math.floor(h)} h`}</span>`};
 /* menor preço que o robô já viu, acompanhando há N dias */
@@ -867,7 +877,7 @@ function cardHTML(p,k,semId){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];retu
       <span class="now">${brl(k.fin)}</span>${pixHTML(p)}`}${menorHTML(p)}${prazoHTML(p)}
       ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}${k.mc?`<span class="cupml" title="Cupom sem código: toque em Aplicar na página do produto"><span class="ct"><small>CUPOM</small><b>${esc(k.mc.lab)}</b></span><span class="cv"><b>${brl(k.mc.fin)}</b><small>enquanto durar</small></span></span>`:''}
       <a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta</a>
-      <div class="clinks">${semPreco(p)?'<span></span>':`<button class="link" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}<button class="link" type="button" data-share="${esc(p.id)}">Compartilhar</button></div>
+      <div class="clinks${semPreco(p)?' so1':''}">${semPreco(p)?'':`<button class="btn bt2 buy" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?IC_OK+'Comprei':IC_BAG+'Comprei'}</button>`}<button class="btn bt2 shr" type="button" data-share="${esc(p.id)}" aria-label="Compartilhar oferta">${IC_SH}<span>Compartilhar</span></button></div>
     </div></article>`}
 function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return `<article class="feat" id="oferta-${+p.n}">
   <div class="fimg"><img alt="${esc(p.nome)}" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" fetchpriority="high" width="600" height="600" referrerpolicy="no-referrer"><span class="dest">Destaque do Gauchinho</span>${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}${novaHTML(p)}</div>
@@ -878,8 +888,8 @@ function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return
     ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}${k.mc?`<span class="cupml"><span class="ct"><small>CUPOM</small><b>${esc(k.mc.lab)}</b></span><span class="cv"><b>${brl(k.mc.fin)}</b><small>toque em “Aplicar” na página · enquanto durar</small></span></span>`:''}
     <div class="frow">${k.eco>0?`<span class="save">Economize ${brl(k.eco)}</span>`:''}${semPreco(p)?'':`<span class="upd">Preço conferido ${quando(p.atualizado)}</span>`}</div>
     <div class="acts"><a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta ${({ml:'no',amz:'na',sh:'na'})[p.loja]||'na'} ${esc(s.n)}</a>
-    ${semPreco(p)?'':`<button class="btn ghost" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}</div>
-    <button class="link" type="button" data-share="${esc(p.id)}">Compartilhar oferta</button>
+    </div>
+    <div class="clinks fl${semPreco(p)?' so1':''}">${semPreco(p)?'':`<button class="btn bt2 buy" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?IC_OK+'Comprei':IC_BAG+'Comprei'}</button>`}<button class="btn bt2 shr" type="button" data-share="${esc(p.id)}">${IC_SH}<span>Compartilhar oferta</span></button></div>
   </div></article>`}
 function renderCupBand(){const A=D.cupons.filter(c=>!vencido(c)).sort((a,b)=>!!a.ativar-!!b.ativar),c=A[0];
   $('cupBand').innerHTML=`<div class="cbtext"><h2>Cupom aplicado no preço, sem caçar código</h2><p>O Gauchinho confere loja, categoria e valor mínimo e já mostra o preço final com o melhor cupom.</p></div>`+(c?`<a class="cbcup" href="#cupons" data-go="cupons"><span class="cbl"><small>${esc(STORES[c.loja]?.n||'')}</small><b>${esc(valTxt(c))}</b></span><span class="cbc">${esc(c.ativar?'ATIVAR':c.codigo)}</span></a>`:`<a class="cbbtn" href="#cupons" data-go="cupons">Ver cupons</a>`)}
