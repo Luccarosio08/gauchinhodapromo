@@ -74,7 +74,7 @@ button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}
 /* tabs */
 nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
-nav.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 16px;color:var(--mute);text-decoration:none;font-weight:800;border-bottom:4px solid transparent}
+nav.tabs a{flex:none;display:flex;align-items:center;gap:7px;min-height:52px;padding:0 16px;color:var(--mute);text-decoration:none;font-weight:800;border-bottom:4px solid transparent}
 nav.tabs a[aria-current=page]{color:var(--green);border-color:var(--prim)}
 nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99px;font-size:13px;padding:0 7px}
 
@@ -101,6 +101,8 @@ nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99
 .prazo.urg{background:light-dark(#fde8e6,rgba(218,41,28,.2));color:var(--red)}
 .rank h3{margin:0 0 4px;font-size:17px}.rank{background:var(--soft);border-radius:14px;padding:14px 16px;margin:18px 0}.rank ol{margin:0 0 10px;padding-left:22px;display:grid;gap:6px;font-size:14px}.rank li{overflow-wrap:anywhere}.rank b{font-variant-numeric:tabular-nums}
 .cupml{max-width:100%}.cupml .cv{min-width:0}.cupml .cv b{white-space:nowrap}
+nav.tabs .ti{flex:none;opacity:.9}nav.tabs a[aria-current] .ti,nav.tabs a.on .ti{opacity:1}
+@media(max-width:400px){nav.tabs a{gap:5px;padding:0 11px}nav.tabs .ti{width:16px;height:16px}}
 .prova{display:block;margin:3px 0 2px;font-size:12.5px;font-weight:700;color:var(--mute)}.prova b{color:light-dark(#b7791f,#f5c04a);font-weight:900}
 .nova{position:absolute;left:10px;bottom:10px;background:#e8412c;color:#fff;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .menor{display:inline-flex;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:light-dark(#e6f4ea,rgba(52,168,83,.16));color:light-dark(#137333,#6fd08c);font-size:12.5px;font-weight:800}
@@ -489,10 +491,10 @@ button,a,label,summary{touch-action:manipulation}
   <div class="topin">
     <a class="brand" href="#ofertas" aria-label="Gauchinho da Promo, início"><img src="logo-mini.webp" srcset="logo-mini.webp 168w, logo-gauchinho.webp 640w" sizes="56px" alt="" width="56" height="56" decoding="async"></a>
     <div class="links">
-      <a href="#ofertas" data-v="ofertas">Ofertas</a>
-      <a href="#cupons" data-v="cupons">Cupons</a>
-      <a href="#conta" data-v="conta"><span id="contaTab">Meu Perfil</span><span class="n" id="ecoCount" hidden></span></a>
-      <a href="#painel" data-v="painel" id="lnkPainel" hidden style="display:none">Painel</a>
+      <a href="#ofertas" data-v="ofertas"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2.5 3.5h2.6l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7.5H6"/></svg>Ofertas</a>
+      <a href="#cupons" data-v="cupons"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="m9 15 6-6"/><circle cx="9.5" cy="9.5" r="1" fill="currentColor"/><circle cx="14.5" cy="14.5" r="1" fill="currentColor"/></svg>Cupons</a>
+      <a href="#conta" data-v="conta"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.9-3.6 4-5.8 7.5-5.8s6.6 2.2 7.5 5.8"/></svg><span id="contaTab">Meu Perfil</span><span class="n" id="ecoCount" hidden></span></a>
+      <a href="#painel" data-v="painel" id="lnkPainel" hidden style="display:none"><svg class="ti" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-6M4 11V3M12 21v-9M12 8V3M20 21v-4M20 13V3M1.5 15h5M9.5 8h5M17.5 17h5"/></svg>Painel</a>
     </div>
     <div class="tacts">
       <button type="button" class="tbusca" id="btnBusca" aria-label="Buscar ofertas" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
