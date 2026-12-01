@@ -103,6 +103,7 @@ nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99
 .cupml{max-width:100%}.cupml .cv{min-width:0}.cupml .cv b{white-space:nowrap}
 nav.tabs .ti{flex:none;opacity:.9}nav.tabs a[aria-current] .ti,nav.tabs a.on .ti{opacity:1}
 @media(max-width:400px){nav.tabs a{gap:5px;padding:0 11px}nav.tabs .ti{width:16px;height:16px}}
+.pbusca{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 10px}.pb-q{position:relative;flex:1 1 240px;margin:0}.pb-q svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}.pb-q .inp{padding-left:38px;margin:0}#lpF{flex:0 0 auto;width:auto;margin:0}#lpN{flex-basis:100%;margin:0}
 .prova{display:block;margin:3px 0 2px;font-size:12.5px;font-weight:700;color:var(--mute)}.prova b{color:light-dark(#b7791f,#f5c04a);font-weight:900}
 .nova{position:absolute;left:10px;bottom:10px;background:#e8412c;color:#fff;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .menor{display:inline-flex;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:light-dark(#e6f4ea,rgba(52,168,83,.16));color:light-dark(#137333,#6fd08c);font-size:12.5px;font-weight:800}
@@ -625,6 +626,11 @@ button,a,label,summary{touch-action:manipulation}
           </div>
         </form>
         <div id="rank" aria-live="polite"></div>
+        <div class="pbusca" role="search">
+          <label class="pb-q"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="inp" id="lpQ" type="search" placeholder="Buscar oferta pelo nome, Nº ou loja…" autocomplete="off" spellcheck="false" aria-label="Buscar ofertas no painel"></label>
+          <select class="inp" id="lpF" aria-label="Mostrar"><option value="todas">Todas</option><option value="ar">No ar</option><option value="dest">Destaques</option><option value="manual">Colocadas à mão</option><option value="fora">Fora do ar</option></select>
+          <small class="note" id="lpN" aria-live="polite"></small>
+        </div>
         <div class="list" id="lp"></div>
       </div>
       <div>
@@ -828,11 +834,25 @@ const ehPix=p=>partesObs(p).some(x=>/pix|à vista|a vista/i.test(x));
 const parcTxt=p=>partesObs(p).find(x=>/^ou R\$/i.test(x))||'';
 const pixHTML=p=>ehPix(p)?`<span class="pix"><b>Preço no Pix</b>${parcTxt(p)?`<small>${esc(parcTxt(p))}</small>`:''}</span>`:'';
 const obsResto=p=>partesObs(p).filter(x=>!/pix|à vista|a vista/i.test(x)&&!/^ou R\$/i.test(x)&&!/com cupom/i.test(x)).map(x=>/^full$/i.test(x)?'Envio Full':x).join(' · ');
-/* nome mais limpo: tira palavras repetidas ("preto preto"), arruma TUDO EM MAIÚSCULA e espaços */
-function nomeBonito(n){let t=String(n||'').replace(/\s+/g,' ').trim();const vis=new Set();
-  t=t.split(' ').filter(w=>{const k=semAc(w).replace(/[^a-z0-9]/g,'');if(k.length<4||/\d/.test(k))return true;if(vis.has(k))return false;vis.add(k);return true}).join(' ');
-  const L=t.replace(/[^A-Za-zÀ-ÿ]/g,'');if(L.length>8&&L===L.toUpperCase())t=t.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
-  return t.replace(/\s+([,.;:)])/g,'$1').replace(/[\s,\-–]+$/,'')}
+/* nome curto e limpo: tira repetidas, propaganda e códigos de modelo, corta no detalhe e arruma TUDO EM MAIÚSCULA (nome completo fica no title) */
+function nomeBonito(n,max=46){let t=String(n||'').replace(/[“”"]/g,'"').replace(/\s+/g,' ').trim();
+  // tira propaganda e códigos de modelo
+  t=t.replace(/\b(envio imediato|pronta entrega|lan[çc]amento|oferta|promo[çc][ãa]o|original|frete gr[áa]tis)\b/gi,' ');
+  t=t.replace(/"\s?-/g,'" ').replace(/\s[-–|]\s/g,' ').replace(/[,;]\s/g,' ').replace(/[()]/g,' ').replace(/\s+/g,' ').trim();
+  const un=/^\d+([.,]\d+)?(gb|tb|mb|mah|btu|w|mp|hz|kg|g|ml|l|v|cm|mm|m|pol|pç|pçs|x\d+)$/i;
+  const vis=new Set();
+  let w=t.split(' ').filter(x=>{if(x==='+')return true;const k=semAc(x).replace(/[^a-z0-9]/g,'');if(!k)return false;
+    if(k.length>=7&&/[a-z]/.test(k)&&(k.match(/\d/g)||[]).length>=3&&!un.test(k))return false;   // código tipo CWH13AB
+    if(k.length<4||/\d/.test(k))return true;if(vis.has(k))return false;vis.add(k);return true});
+  // corta antes de palavras de "enchimento" depois das 4 primeiras palavras
+  const CORTE=/^(para|com|c\/|ideal|compat[ií]vel|resistente|prote[çc][ãa]o|macho|imperme[áa]vel|silenciosa|absorventes|realistas)$/i;
+  for(let i=4;i<w.length;i++)if(CORTE.test(w[i])){w=w.slice(0,i);break}
+  const FIM=/^(de|da|do|das|dos|e|com|c\/|para|a|o|em|no|na|x|\+|-|cor|sabor|tela|à|ao|kit|super|edição)$/i;
+  let out=[],cortou=false;for(const x of w){if((out.join(' ')+' '+x).trim().length>max&&out.length>=3){cortou=true;break}out.push(x)}
+  if(cortou){const i=out.lastIndexOf('+');if(i>=3)out=out.slice(0,i)}   // não deixa "+ Super" pela metade
+  while(out.length>2&&(FIM.test(out[out.length-1])||(cortou&&/^\d+([.,]\d+)?$/.test(out[out.length-1]))))out.pop();
+  t=out.join(' ');const L=t.replace(/[^A-Za-zÀ-ÿ]/g,'');if(L.length>8&&L===L.toUpperCase())t=t.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+  return t.replace(/[\s,\-–:]+$/,'')}
 /* prova social: nota e vendas que o robô leu no Mercado Livre */
 const vendTxt=v=>v>=1000?`+${Math.floor(v/1000).toLocaleString('pt-BR')} mil vendidos`:`+${v} vendidos`;
 const provaHTML=p=>p.nota>0||p.vendas>=10?`<span class="prova">${p.nota>0?`<b>★ ${p.nota.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</b>`:''}${p.nota>0&&p.vendas>=10?' · ':''}${p.vendas>=10?vendTxt(p.vendas):''}</span>`:'';
@@ -1039,8 +1059,12 @@ function showGate(on){gateOn=on;gateStep='escolha';$('gate').hidden=!on;document
 function renderAdmin(){
   const rk=$('rank');if(rk){const top=D.produtos.filter(p=>CK[p.id]).sort((a,b)=>CK[b.id]-CK[a.id]).slice(0,10),tot=Object.values(CK).reduce((a,b)=>a+b,0),th=Object.values(CKH).reduce((a,b)=>a+b,0);
     rk.innerHTML=!ckOk?'':`<div class="rank"><h3>Mais clicadas (últimos 7 dias)</h3><p class="note" style="margin:0 0 8px">${tot} clique${tot===1?'':'s'} de visitantes em 7 dias · ${th} hoje. Seus próprios cliques não contam.</p>${top.length?`<ol>${top.map(p=>`<li><b>${CK[p.id]}</b> · Nº ${+p.n} · ${esc(p.nome)}${CKH[p.id]?` <small>(${CKH[p.id]} hoje)</small>`:''}</li>`).join('')}</ol>`:'<p class="note">Ainda sem cliques registrados.</p>'}<button class="mini" type="button" data-ckr>Atualizar</button></div>`}
-  $('lp').innerHTML=[...D.produtos].sort((a,b)=>(!!b.destaque-!!a.destaque)||b.t-a.t).map(p=>{const k=calc(p),ok=noAr(p),st=p.acabou?'acabou':ok?'no ar':'vencida',ck=ckOk?(CK[p.id]||0):(K[p.id]||0);return `<div class="li${ok?'':' fora'}"><div class="lt"><b>Nº ${+p.n} · ${esc(p.nome)}</b><small><span class="st${ok?'':' x'}">${st}</span>${p.destaque?' · <b class="dl">destaque</b>':''} · ${ck} clique${ck===1?'':'s'}${ckOk?` em 7 dias${CKH[p.id]?` (${CKH[p.id]} hoje)`:''}`:''} · ${esc(STORES[p.loja]?.n)} · ${brl(k.fin)} (-${k.pct}%)${k.m?' com '+esc(k.m.c.codigo):''} · conferido ${quando(p.atualizado)}</small></div>
-    <div class="lb"><button class="mini" data-ok="${esc(p.id)}" title="Marca que o preço foi conferido agora">Preço confere</button><button class="mini" data-ac="${esc(p.id)}">${p.acabou?'Voltou':'Acabou'}</button><button class="mini" data-dest="${esc(p.id)}">${p.destaque?'Tirar destaque':'Destacar'}</button><button class="mini" data-ep="${esc(p.id)}">Editar</button><button class="mini" data-dup="${esc(p.id)}">Duplicar</button><button class="mini" data-dp="${esc(p.id)}">Excluir</button></div></div>`}).join('')||'<p class="note">Nenhuma oferta cadastrada.</p>';
+  const lq=semAc($('lpQ')?.value||'').replace(/(^|\s)(?:n[º°o.]?|#)\s*(\d+)/g,'$1#$2').trim(),lf=$('lpF')?.value||'todas',lw=lq.split(/\s+/).filter(Boolean);
+  const lpLista=D.produtos.filter(p=>{const ok=noAr(p);if(lf==='ar'&&!ok||lf==='fora'&&ok||lf==='dest'&&!p.destaque||lf==='manual'&&/^mla-|^sh-/.test(String(p.id)))return false;
+    if(!lw.length)return true;const t=semAc(`${p.n} nº${p.n} ${p.nome} ${STORES[p.loja]?.n||''} ${CATS[p.cat]||''}`);return lw.every(w=>w[0]==='#'?String(p.n)===w.slice(1):/^\d+$/.test(w)?String(p.n)===w||t.includes(w):t.includes(w))});
+  $('lpN').textContent=lw.length||lf!=='todas'?`${lpLista.length} de ${D.produtos.length} ofertas`:`${D.produtos.length} ofertas`;
+  $('lp').innerHTML=lpLista.sort((a,b)=>(!!b.destaque-!!a.destaque)||b.t-a.t).map(p=>{const k=calc(p),ok=noAr(p),st=p.acabou?'acabou':ok?'no ar':'vencida',ck=ckOk?(CK[p.id]||0):(K[p.id]||0);return `<div class="li${ok?'':' fora'}"><div class="lt"><b>Nº ${+p.n} · ${esc(p.nome)}</b><small><span class="st${ok?'':' x'}">${st}</span>${p.destaque?' · <b class="dl">destaque</b>':''} · ${ck} clique${ck===1?'':'s'}${ckOk?` em 7 dias${CKH[p.id]?` (${CKH[p.id]} hoje)`:''}`:''} · ${esc(STORES[p.loja]?.n)} · ${brl(k.fin)} (-${k.pct}%)${k.m?' com '+esc(k.m.c.codigo):''} · conferido ${quando(p.atualizado)}</small></div>
+    <div class="lb"><button class="mini" data-ok="${esc(p.id)}" title="Marca que o preço foi conferido agora">Preço confere</button><button class="mini" data-ac="${esc(p.id)}">${p.acabou?'Voltou':'Acabou'}</button><button class="mini" data-dest="${esc(p.id)}">${p.destaque?'Tirar destaque':'Destacar'}</button><button class="mini" data-ep="${esc(p.id)}">Editar</button><button class="mini" data-dup="${esc(p.id)}">Duplicar</button><button class="mini" data-dp="${esc(p.id)}">Excluir</button></div></div>`}).join('')||`<p class="note">${D.produtos.length?'Nenhuma oferta encontrada com essa busca.':'Nenhuma oferta cadastrada.'}</p>`;
   $('lc').innerHTML=D.cupons.map(c=>{const n=D.produtos.filter(p=>vale(c,p)).length;return `<div class="li"><div><b>${esc(c.codigo)} · ${esc(valTxt(c))}</b><small>${esc(STORES[c.loja]?.n)} · ${vencido(c)?'expirado':`vale em ${n} oferta${n===1?'':'s'}`}</small></div>
     <div style="display:flex;gap:6px"><button class="mini" data-ec="${esc(c.id)}">Editar</button><button class="mini" data-dc="${esc(c.id)}">Excluir</button></div></div>`}).join('')||'<p class="note">Nenhum cupom cadastrado.</p>';
 }
@@ -1075,6 +1099,7 @@ function render(){renderGrid();renderCups();renderGuest();renderAdmin();renderSi
 $('fcat').innerHTML='<option value="all">Todas</option>'+opts(CATS);
 $('floja').addEventListener('change',()=>{filtro=$('floja').value;renderGrid()});
 $('btnBusca').addEventListener('click',()=>{const bx=$('buscaBox'),fora=location.hash&&location.hash!=='#ofertas';if(fora)location.hash='ofertas';const abrir=fora||bx.hidden;bx.hidden=!abrir;if(!abrir&&$('q').value){$('q').value='';renderGrid()}$('btnBusca').setAttribute('aria-expanded',abrir);if(abrir){setTimeout(()=>{bx.scrollIntoView({block:'center',behavior:'smooth'});$('q').focus()},80)}});
+$('lpQ').addEventListener('input',renderAdmin);$('lpF').addEventListener('change',renderAdmin);
 const fp=$('fp'),fc=$('fc');
 fp.loja.innerHTML=opts(STORES);fp.cat.innerHTML=opts(CATS);fc.loja.innerHTML=opts(STORES);
 $('fcCats').innerHTML=Object.entries(CATS).map(([k,v])=>`<label><input type="checkbox" name="cats" value="${k}"> ${esc(v)}</label>`).join('');
