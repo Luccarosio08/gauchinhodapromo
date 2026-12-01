@@ -526,8 +526,8 @@ button,a,label,summary{touch-action:manipulation}
       <p class="sub">Aqui você encontra as melhores ofertas do Mercado Livre, da Amazon e da Shopee com os cupons certos já aplicados no preço para você!</p>
       <div class="ctas"><a class="cta1" href="#ofertas" data-go="ofertas">Ver ofertas de hoje</a><a class="cta2" href="#cupons" data-go="cupons">Pegar cupons</a></div>
       <div class="stats">
-        <div class="meter"><small>Economia nas ofertas de hoje</small><b id="heroTotal">R$ 0,00</b></div>
-        <div class="st2"><small>Ofertas no ar</small><b id="heroCount">0</b></div>
+        <div class="meter"><small id="heroTotalL">Economia nas ofertas de hoje</small><b id="heroTotal">R$ 0,00</b></div>
+        <div class="st2"><small id="heroCountL">Ofertas no ar</small><b id="heroCount">0</b></div>
       </div>
     </div>
     <div class="hselo">
@@ -918,10 +918,16 @@ function renderGrid(){
   $('secHead').hidden=false;
   const nc=matchMedia('(max-width:700px)').matches?2:4,vag=semFiltro&&G.length&&!resto?Math.max(nc-G.length,(nc-G.length%nc)%nc):0;$('grid').innerHTML=G.length?G.map(({p,k})=>cardHTML(p,k)).join('')+Array.from({length:vag},(_,i)=>`<div class="vaga" aria-hidden="true"><img src="logo-gauchinho.webp" alt="" width="64" height="64"><span>Próxima oferta ${G.length+i+1}<small>em breve, tchê!</small></span></div>`).join(''):(fe?'':`<div class="empty"><img src="logo-gauchinho.webp" alt="" width="96" height="96" loading="lazy"><b>${D.produtos.some(noAr)?'Bah, não achei nada com isso, tchê!':'Tô caçando ofertas novas, tchê!'}</b><span>${D.produtos.some(noAr)?'Tenta outra palavra ou tira algum filtro.':'Volta daqui a pouco que já tem promoção nova.'}</span></div>`);
   $('maisBox').innerHTML=resto>0?`<div class="mais"><button class="btn go" type="button" data-mais>Carregar mais ofertas</button><span class="note">Mostrando ${G.length} de ${Lg.length} ofertas</span></div>`:'';
-  $('heroCount').textContent=D.produtos.filter(noAr).length;
-  renderCupBand();
-  {const ht=$('heroTotal');ht.textContent=brl(D.produtos.filter(noAr).reduce((a,p)=>a+Math.max(0,calc(p).eco),0));ajustaValor(ht)}
+  renderCupBand();heroStats();
 }
+/* números do topo: na aba Cupons mostra os cupons no ar e o desconto máximo somando todos */
+const maxCupom=c=>{const t=+c.teto||0;return c.tipo==='valor'?+c.valor||0:(t>0&&t<5000?t:0)};   // % sem teto (ou teto absurdo) não entra na soma
+function heroStats(){const cup=(location.hash.slice(1)==='cupons'),ht=$('heroTotal');
+  if(cup){const C=D.cupons.filter(c=>!vencido(c));$('heroCountL').textContent='Cupons no ar';$('heroCount').textContent=C.length;
+    $('heroTotalL').textContent='Desconto máximo usando todos os cupons';ht.textContent=brl(C.reduce((a,c)=>a+maxCupom(c),0))}
+  else{$('heroCountL').textContent='Ofertas no ar';$('heroCount').textContent=D.produtos.filter(noAr).length;
+    $('heroTotalL').textContent='Economia nas ofertas de hoje';ht.textContent=brl(D.produtos.filter(noAr).reduce((a,p)=>a+Math.max(0,calc(p).eco),0))}
+  ajustaValor(ht)}
 
 /* o valor grande nunca passa da caixa branca (celular) */
 function ajustaValor(el){el.style.fontSize='';requestAnimationFrame(()=>{let f=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&f>14&&n<20){f-=1;n++;el.style.fontSize=f+'px'}})}
@@ -1127,6 +1133,7 @@ function route(){let v=location.hash.slice(1);if(v==='economia')v='conta';
   if(v==='privacidade')window.scrollTo(0,$('v-privacidade').getBoundingClientRect().top+scrollY-56);
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   if(v==='painel')mostrarPainel();
+  heroStats();
   if(v==='conta'&&user){save(ecoKey()+':visto',Date.now());const n=$('ecoCount');n.hidden=true}
   const hero=document.querySelector('.hero2'),semHero=v==='conta';if(hero)hero.hidden=semHero;if(semHero&&!gateOn){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));setTimeout(()=>window.scrollTo(0,0),30)}
   document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
