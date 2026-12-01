@@ -100,6 +100,7 @@ nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99
 .prazo{display:inline-flex;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:var(--yels);color:light-dark(#7a5c00,#ffcd00);font-size:13px;font-weight:800;line-height:1.35}
 .prazo.urg{background:light-dark(#fde8e6,rgba(218,41,28,.2));color:var(--red)}
 .rank h3{margin:0 0 4px;font-size:17px}.rank{background:var(--soft);border-radius:14px;padding:14px 16px;margin:18px 0}.rank ol{margin:0 0 10px;padding-left:22px;display:grid;gap:6px;font-size:14px}.rank li{overflow-wrap:anywhere}.rank b{font-variant-numeric:tabular-nums}
+.ativa2{display:inline-block;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:light-dark(#fff4d6,rgba(255,196,0,.14));color:light-dark(#8a5a00,#ffcf4d);font-size:12.5px;font-weight:800;text-decoration:none}.ativa2:hover{text-decoration:underline}
 .pix{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:light-dark(#e3f6f4,rgba(50,188,173,.16));color:light-dark(#0f7a6e,#32bcad);font-size:13px;line-height:1.35}
 .pix b{font-weight:900}.pix b::before{content:"◆ ";font-size:11px}.pix small{font-size:12px;font-weight:700;color:var(--mute)}
 
@@ -753,8 +754,17 @@ function vale(c,p){return !c.ativar&&!(c.exemplo&&!p.exemplo)&&!vencido(c)&&c.lo
 /* Amazon: sem preço nem desconto até a API da Amazon ser liberada (regra do programa de afiliados). Mudar para false quando o preço vier da API. */
 const AMZ_SEM_PRECO=true;
 const semPreco=p=>AMZ_SEM_PRECO&&p&&p.loja==='amz';
+/* cupom do próprio produto, que o robô lê na página do Mercado Livre ("R$ 1.359 com Cupom", "15% OFF com Cupom", "R$ 8 OFF com Cupom") */
+const nBR=v=>Number(String(v).replace(/\./g,'').replace(',','.'));
+function cupProd(p){const t=partesObsC(p).find(x=>/com cupom/i.test(x));if(!t)return null;const por=+p.por||0;let d=0,m;
+  if(m=t.match(/((\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?))\s*%\s*OFF/i))d=por*nBR(m[1])/100;
+  else if(m=t.match(/R\$\s*((\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?))\s*OFF/i))d=nBR(m[1]);
+  else if(m=t.match(/R\$\s*((\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?))\s*com cupom/i)){const f=nBR(m[1]);d=f>0&&f<por?por-f:0}
+  d=r2(d);return d>0&&d<por?{d,txt:t}:null}
+const partesObsC=p=>String(p.obs||'').split('·').map(x=>x.trim()).filter(Boolean);
 function calc(p){if(semPreco(p))return {m:null,fin:+p.por||0,eco:0,pct:0};let m=null;for(const c of D.cupons){if(!vale(c,p))continue;const d=descCupom(c,p.por);if(d>0&&(!m||d>m.d))m={c,d}}
-  const fin=r2(p.por-(m?m.d:0));return {m,fin,eco:r2(p.de-fin),pct:p.de>0?Math.round((1-fin/p.de)*100):0}}
+  let mc=p.loja==='ml'?cupProd(p):null;if(mc&&m&&m.d>=mc.d)mc=null;if(mc)m=null;
+  const fin=r2(p.por-(m?m.d:mc?mc.d:0));return {m,mc,fin,eco:r2(p.de-fin),pct:p.de>0?Math.round((1-fin/p.de)*100):0}}
 const valTxt=c=>c.tipo==='valor'?`${brl(c.valor)} OFF`:`${String(c.valor).replace('.',',')}% OFF`;
 function regras(c){const r=[c.cats?.length?'Só em '+c.cats.map(k=>CATS[k]||k).join(', '):'Toda a loja'];
   r.push(c.minimo>0?'Acima de '+brl(c.minimo):'Sem mínimo');if(c.tipo==='pct'&&c.teto>0)r.push('Até '+brl(c.teto)+' de desconto');return r}
@@ -785,13 +795,14 @@ const partesObs=p=>String(p.obs||'').split('·').map(x=>x.trim()).filter(Boolean
 const ehPix=p=>partesObs(p).some(x=>/pix|à vista|a vista/i.test(x));
 const parcTxt=p=>partesObs(p).find(x=>/^ou R\$/i.test(x))||'';
 const pixHTML=p=>ehPix(p)?`<span class="pix"><b>Preço no Pix</b>${parcTxt(p)?`<small>${esc(parcTxt(p))}</small>`:''}</span>`:'';
-const obsResto=p=>partesObs(p).filter(x=>!/pix|à vista|a vista/i.test(x)&&!/^ou R\$/i.test(x)).map(x=>/^full$/i.test(x)?'Envio Full':x).join(' · ');
+const obsResto=p=>partesObs(p).filter(x=>!/pix|à vista|a vista/i.test(x)&&!/^ou R\$/i.test(x)&&!/com cupom/i.test(x)).map(x=>/^full$/i.test(x)?'Envio Full':x).join(' · ');
+function ativaHTML(p,k){if(k.m||k.mc||semPreco(p))return '';const A=D.cupons.filter(c=>c.ativar&&c.link&&!vencido(c)&&c.loja===p.loja&&(!c.cats?.length||c.cats.includes(p.cat)));if(!A.length)return '';const s=STORES[p.loja]||STORES.ml;return `<a class="ativa2" href="${esc(A[0].link)}" target="_blank" rel="sponsored noopener" data-clk="cup-${esc(A[0].id)}">🎟️ Pode ter cupom extra: ative ${({ml:'no',amz:'na',sh:'na'})[p.loja]||'na'} ${esc(s.n)}</a>`}
 function cardHTML(p,k,semId){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return `<article class="tag c2"${semId?'':` id="oferta-${+p.n}"`}>
     <div class="cimg"><img alt="${esc(p.nome)}" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" loading="lazy" decoding="async" width="300" height="300" referrerpolicy="no-referrer">${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}</div>
     <div class="body"><span class="cat">Nº ${+p.n} · ${esc(s.n)}</span><h3 title="${esc(p.nome)}">${esc(p.nome)}</h3>
       ${semPreco(p)?`<span class="nopreco">Confira o preço na Amazon</span>`:`${p.de>k.fin?`<s class="was2">${brl(p.de)}</s>`:''}
-      <span class="now">${brl(k.fin)}</span>${pixHTML(p)}`}${prazoHTML(p)}
-      ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}
+      <span class="now">${brl(k.fin)}</span>${pixHTML(p)}`}${prazoHTML(p)}${ativaHTML(p,k)}
+      ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}${k.mc?`<span class="cup2">Com cupom do Mercado Livre (−${brl(k.mc.d)}): toque em <b>Aplicar</b> na página</span>`:''}
       <a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta</a>
       <div class="clinks">${semPreco(p)?'<span></span>':`<button class="link" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}<button class="link" type="button" data-share="${esc(p.id)}">Compartilhar</button></div>
     </div></article>`}
@@ -799,9 +810,9 @@ function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return
   <div class="fimg"><img alt="${esc(p.nome)}" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" fetchpriority="high" width="600" height="600" referrerpolicy="no-referrer"><span class="dest">Destaque do Gauchinho</span>${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}</div>
   <div class="fbody"><span class="cat"><span class="store s-${esc(p.loja)}">${esc(s.n)}</span> Nº ${+p.n} · ${esc(CATS[p.cat]||'Outros')}</span>
     <h3>${esc(p.nome)}</h3>
-    ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m?'<small>com cupom</small>':''}</div>${pixHTML(p)}`}${prazoHTML(p)}
+    ${semPreco(p)?`<div class="fprice"><span class="nopreco">Confira o preço na Amazon</span></div>`:`<div class="fprice">${p.de>k.fin?`<s>${brl(p.de)}</s>`:''}<span class="now">${brl(k.fin)}</span>${k.m||k.mc?'<small>com cupom</small>':''}</div>${pixHTML(p)}`}${prazoHTML(p)}${ativaHTML(p,k)}
     ${obsResto(p)?`<span class="obs">${esc(obsResto(p))}</span>`:''}
-    ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}
+    ${k.m?`<div class="cupom"><span>Cupom <b>${esc(k.m.c.codigo)}</b> −${brl(k.m.d)}<span class="r">${esc(regras(k.m.c).join(' · '))}</span></span><button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></div>`:''}${k.mc?`<div class="cupom"><span>Cupom do Mercado Livre −${brl(k.mc.d)}<span class="r">Sem código: toque em “Aplicar” na página do produto</span></span></div>`:''}
     <div class="frow">${k.eco>0?`<span class="save">Economize ${brl(k.eco)}</span>`:''}${semPreco(p)?'':`<span class="upd">Preço conferido ${quando(p.atualizado)}</span>`}</div>
     <div class="acts"><a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta ${({ml:'no',amz:'na',sh:'na'})[p.loja]||'na'} ${esc(s.n)}</a>
     ${semPreco(p)?'':`<button class="btn ghost" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}</div>
@@ -812,7 +823,7 @@ function renderCupBand(){const A=D.cupons.filter(c=>!vencido(c)).sort((a,b)=>!!a
 function renderGrid(){
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value,fc=$('fcat').value,sc=$('soCupom').checked;
   const cf=cupF&&D.cupons.find(c=>c.id===cupF);
-  const qn=q.replace(/^(n[ºo°]?\s*|#)/,'');let L=D.produtos.filter(noAr).map(p=>({p,k:calc(p)})).filter(({p,k})=>(filtro==='all'||p.loja===filtro)&&(fc==='all'||p.cat===fc)&&(p.nome.toLowerCase().includes(q)||(qn!==''&&String(p.n)===qn))&&(!sc||k.m)&&(!cf||vale(cf,p)));
+  const qn=q.replace(/^(n[ºo°]?\s*|#)/,'');let L=D.produtos.filter(noAr).map(p=>({p,k:calc(p)})).filter(({p,k})=>(filtro==='all'||p.loja===filtro)&&(fc==='all'||p.cat===fc)&&(p.nome.toLowerCase().includes(q)||(qn!==''&&String(p.n)===qn))&&(!sc||k.m||k.mc)&&(!cf||vale(cf,p)));
   const by={new:(a,b)=>b.p.t-a.p.t,pct:(a,b)=>b.k.pct-a.k.pct,save:(a,b)=>b.k.eco-a.k.eco,low:(a,b)=>a.k.fin-b.k.fin}[so];
   L.sort((a,b)=>(!!b.p.destaque-!!a.p.destaque)||by(a,b));
   $('cupBanner').innerHTML=cf?`<div class="banner"><span>Ofertas em que o cupom <b>${esc(cf.codigo)}</b> vale</span><button class="mini" data-clearcup>Ver todas</button></div>`:'';
