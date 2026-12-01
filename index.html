@@ -111,6 +111,9 @@ nav.tabs .ti{flex:none;opacity:.9}nav.tabs a[aria-current] .ti,nav.tabs a.on .ti
 .bt2.buy[aria-pressed=true]{background:#007a33;color:#fff;box-shadow:0 4px 0 #004d20}
 .bt2.shr{background:#1f7ae0;color:#fff;box-shadow:0 4px 0 #1559a8}
 .bt2:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.bt2{min-width:0;overflow:hidden}.bt2 span{overflow:hidden;text-overflow:ellipsis}
+.c2 .body{container-type:inline-size}
+@container (max-width:330px){.clinks:not(.so1){grid-template-columns:1fr 46px}.bt2.shr span{display:none}.bt2{padding:0 6px}}
 .feat .clinks{margin-top:12px}.feat .bt2{min-height:48px;font-size:16px}
 @media(max-width:700px){.c2 .clinks:not(.so1){grid-template-columns:1fr 46px}.c2 .bt2{min-height:38px;font-size:13px;padding:0 6px;gap:4px}.c2 .bt2 svg{width:15px;height:15px}.c2 .bt2.shr span{display:none}}
 .prova{display:block;margin:3px 0 2px;font-size:12.5px;font-weight:700;color:var(--mute)}.prova b{color:light-dark(#b7791f,#f5c04a);font-weight:900}
@@ -877,7 +880,7 @@ function cardHTML(p,k,semId){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];retu
       <span class="now">${brl(k.fin)}</span>${pixHTML(p)}`}${menorHTML(p)}${prazoHTML(p)}
       ${k.m?`<span class="cup2">Cupom <b>${esc(k.m.c.codigo)}</b> já aplicado <button class="mini" data-copy="${esc(k.m.c.codigo)}">Copiar</button></span>`:''}${k.mc?`<span class="cupml" title="Cupom sem código: toque em Aplicar na página do produto"><span class="ct"><small>CUPOM</small><b>${esc(k.mc.lab)}</b></span><span class="cv"><b>${brl(k.mc.fin)}</b><small>enquanto durar</small></span></span>`:''}
       <a class="btn go" href="${esc(safeUrl(p.link))}" target="_blank" rel="sponsored noopener" data-clk="${esc(p.id)}">Ver oferta</a>
-      <div class="clinks${semPreco(p)?' so1':''}">${semPreco(p)?'':`<button class="btn bt2 buy" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?IC_OK+'Comprei':IC_BAG+'Comprei'}</button>`}<button class="btn bt2 shr" type="button" data-share="${esc(p.id)}" aria-label="Compartilhar oferta">${IC_SH}<span>Compartilhar</span></button></div>
+      <div class="clinks${semPreco(p)?' so1':''}">${semPreco(p)?'':`<button class="btn bt2 buy" type="button" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?IC_OK+'Comprei':IC_BAG+'Comprei'}</button>`}<button class="btn bt2 shr" type="button" data-share="${esc(p.id)}" aria-label="Compartilhar oferta" title="Compartilhar oferta">${IC_SH}<span>Compartilhar</span></button></div>
     </div></article>`}
 function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return `<article class="feat" id="oferta-${+p.n}">
   <div class="fimg"><img alt="${esc(p.nome)}" src="${esc(safeImg(p.foto)||ph(p))}" data-ph="${esc(ph(p))}" fetchpriority="high" width="600" height="600" referrerpolicy="no-referrer"><span class="dest">Destaque do Gauchinho</span>${k.pct>0?`<span class="off">-${k.pct}%</span>`:''}${novaHTML(p)}</div>
