@@ -96,6 +96,7 @@ nav.tabs .n{margin-left:6px;background:var(--yel);color:#1d1512;border-radius:99
 .tag .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
 .cat{font-size:13px;font-weight:800;color:var(--mute)}
 .obs{font-size:13px;font-weight:700;color:var(--mute)}
+.mini.ativa{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;white-space:nowrap}
 .prazo{display:inline-flex;align-self:flex-start;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:var(--yels);color:light-dark(#7a5c00,#ffcd00);font-size:13px;font-weight:800;line-height:1.35}
 .prazo.urg{background:light-dark(#fde8e6,rgba(218,41,28,.2));color:var(--red)}
 .rank h3{margin:0 0 4px;font-size:17px}.rank{background:var(--soft);border-radius:14px;padding:14px 16px;margin:18px 0}.rank ol{margin:0 0 10px;padding-left:22px;display:grid;gap:6px;font-size:14px}.rank li{overflow-wrap:anywhere}.rank b{font-variant-numeric:tabular-nums}
@@ -748,7 +749,7 @@ const decStr=n=>n?String(n).replace('.',','):'';
 /* regras dos cupons */
 function vencido(c){return !!c.validade&&new Date(c.validade+'T23:59:59')<new Date()}
 function descCupom(c,preco){let d=c.tipo==='valor'?+c.valor:preco*(+c.valor)/100;if(c.teto>0)d=Math.min(d,c.teto);return r2(Math.max(0,Math.min(d,preco)))}
-function vale(c,p){return !(c.exemplo&&!p.exemplo)&&!vencido(c)&&c.loja===p.loja&&(!c.cats?.length||c.cats.includes(p.cat))&&p.por>=(+c.minimo||0)}
+function vale(c,p){return !c.ativar&&!(c.exemplo&&!p.exemplo)&&!vencido(c)&&c.loja===p.loja&&(!c.cats?.length||c.cats.includes(p.cat))&&p.por>=(+c.minimo||0)}
 /* Amazon: sem preço nem desconto até a API da Amazon ser liberada (regra do programa de afiliados). Mudar para false quando o preço vier da API. */
 const AMZ_SEM_PRECO=true;
 const semPreco=p=>AMZ_SEM_PRECO&&p&&p.loja==='amz';
@@ -806,8 +807,8 @@ function destaqueHTML(p,k){const s=STORES[p.loja]||STORES.ml,on=!!E[p.id];return
     ${semPreco(p)?'':`<button class="btn ghost" data-buy="${esc(p.id)}" aria-pressed="${on}">${on?'Comprei ✓':'Comprei'}</button>`}</div>
     <button class="link" type="button" data-share="${esc(p.id)}">Compartilhar oferta</button>
   </div></article>`}
-function renderCupBand(){const A=D.cupons.filter(c=>!vencido(c)),c=A[0];
-  $('cupBand').innerHTML=`<div class="cbtext"><h2>Cupom aplicado no preço, sem caçar código</h2><p>O Gauchinho confere loja, categoria e valor mínimo e já mostra o preço final com o melhor cupom.</p></div>`+(c?`<a class="cbcup" href="#cupons" data-go="cupons"><span class="cbl"><small>${esc(STORES[c.loja]?.n||'')}</small><b>${esc(valTxt(c))}</b></span><span class="cbc">${esc(c.codigo)}</span></a>`:`<a class="cbbtn" href="#cupons" data-go="cupons">Ver cupons</a>`)}
+function renderCupBand(){const A=D.cupons.filter(c=>!vencido(c)).sort((a,b)=>!!a.ativar-!!b.ativar),c=A[0];
+  $('cupBand').innerHTML=`<div class="cbtext"><h2>Cupom aplicado no preço, sem caçar código</h2><p>O Gauchinho confere loja, categoria e valor mínimo e já mostra o preço final com o melhor cupom.</p></div>`+(c?`<a class="cbcup" href="#cupons" data-go="cupons"><span class="cbl"><small>${esc(STORES[c.loja]?.n||'')}</small><b>${esc(valTxt(c))}</b></span><span class="cbc">${esc(c.ativar?'ATIVAR':c.codigo)}</span></a>`:`<a class="cbbtn" href="#cupons" data-go="cupons">Ver cupons</a>`)}
 function renderGrid(){
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value,fc=$('fcat').value,sc=$('soCupom').checked;
   const cf=cupF&&D.cupons.find(c=>c.id===cupF);
@@ -848,7 +849,7 @@ function renderCups(){
       <div class="rules">${regras(c).map(r=>`<span>${esc(r)}</span>`).join('')}</div>
       <span class="meta">${x?'Expirado':esc(fmtData(c.validade))}${c.exemplo?' · cupom de exemplo':''}</span>
       ${!x&&n?`<button class="link" data-vercup="${esc(c.id)}">Vale em ${n} oferta${n>1?'s':''} agora</button>`:''}</div>
-    <div class="r"><span class="code">${esc(c.codigo)}</span><button class="mini" data-copy="${esc(c.codigo)}" ${x?'disabled':''}>Copiar</button></div>
+    <div class="r">${c.ativar?`<span class="code" style="font-size:13px;letter-spacing:0">Sem código</span>${c.link&&!x?`<a class="mini ativa" href="${esc(c.link)}" target="_blank" rel="sponsored noopener" data-clk="cup-${esc(c.id)}">Ativar ${({ml:'no',amz:'na',sh:'na'})[c.loja]||'na'} ${esc((STORES[c.loja]||STORES.ml).n)}</a>`:''}`:`<span class="code">${esc(c.codigo)}</span><button class="mini" data-copy="${esc(c.codigo)}" ${x?'disabled':''}>Copiar</button>`}</div>
   </div>`}).join(''):`<div class="empty">Nenhum cupom no momento.</div>`;
 }
 
@@ -1290,7 +1291,8 @@ function normaliza(x){
   const cups=(Array.isArray(x.cupons)?x.cupons:[]).filter(c=>c&&c.codigo&&STORES[c.loja]&&+c.valor>0).map((c,i)=>({
     id:String(c.id||('cupom-'+i)),codigo:String(c.codigo).toUpperCase().slice(0,40),loja:c.loja,tipo:c.tipo==='valor'?'valor':'pct',
     valor:+c.valor,minimo:Math.max(0,+c.minimo||0),teto:Math.max(0,+c.teto||0),cats:Array.isArray(c.cats)?c.cats.filter(k=>CATS[k]):[],
-    validade:dataOk(c.validade),desc:c.desc?String(c.desc).slice(0,120):''}));
+    validade:dataOk(c.validade),desc:c.desc?String(c.desc).slice(0,120):'',
+    ativar:!!c.ativar,link:/^https:\/\/(www\.)?(mercadolivre\.com\.br|amazon\.com\.br|amzn\.to|shopee\.com\.br|s\.shopee\.com\.br)\//.test(String(c.link||''))?String(c.link):''}));
   return {produtos:prods,cupons:cups,config:x.config&&typeof x.config==='object'?x.config:null,quando:Date.parse(x.atualizado)||0}}
 function autoAviso(){const a=$('autoInfo');if(!a)return;a.innerHTML=automatico?`<div class="banner"><span>As ofertas estão entrando sozinhas pelo <b>n8n</b> (tabela gauchinho_ofertas)${autoQuando?` (atualizado ${esc(quando(autoQuando))})`:''}. O que você mudar aqui no painel vale para todo mundo em cerca de 1 minuto.</span></div>`:''}
 async function carregarAuto(){
