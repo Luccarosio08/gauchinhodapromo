@@ -1118,7 +1118,7 @@ function girarBalao(){const b=$('bubble');if(!b||b.classList.contains('sai'))ret
 function iniciaBalao(){if(bubT)return;bubT=setInterval(()=>{if(!document.hidden)girarBalao()},6000)}
 /* barrinha do Telegram no celular */
 function iniciaTg(){if(load('tgbar:fechou',0)>Date.now()-864e5)return;const b=document.createElement('div');b.className='tgbar';b.hidden=true;
-  b.innerHTML=`<img src="logo-mini.webp" alt="" width="36" height="36"><span><b>Ofertas no Telegram</b><small>Entre no canal e o Gauchinho te avisa das melhores ofertas a cada hora</small></span><a href="https://t.me/gauchinhodapromo" target="_blank" rel="noopener" data-clk="telegram-barra">Entrar</a><button type="button" aria-label="Fechar aviso do Telegram">×</button>`;
+  b.innerHTML=`<img src="logo-mini.webp" alt="" width="36" height="36"><span><b>Ofertas na hora no Telegram</b><small>O Gauchinho avisa quando aparece promoção boa</small></span><a href="https://t.me/gauchinhodapromo" target="_blank" rel="noopener" data-clk="telegram-barra">Entrar</a><button type="button" aria-label="Fechar aviso do Telegram">×</button>`;
   document.body.appendChild(b);b.querySelector('button').onclick=()=>{b.hidden=true;save('tgbar:fechou',Date.now())};
   const ver=()=>{const v=location.hash.slice(1),ok=scrollY>700&&(!v||v==='ofertas'||v==='cupons'||/^oferta-/.test(v))&&$('gate').hidden;if(b.hidden===ok)b.hidden=!ok};addEventListener('scroll',ver,{passive:true});addEventListener('hashchange',ver);ver()}
 function render(){renderGrid();renderCups();renderGuest();renderAdmin();renderSite();if(user&&!editing)renderConta()}
