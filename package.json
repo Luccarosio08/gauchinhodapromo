@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "satori": "^0.12.0",
+    "sharp": "^0.33.5"
+  }
+}
