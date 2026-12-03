@@ -192,6 +192,7 @@ nav.tabs .ti{flex:none;opacity:.9}nav.tabs a[aria-current] .ti,nav.tabs a.on .ti
 .empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:18px}
 
 /* coupons */
+.cupf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.cupf button{font:800 15px Nunito,sans-serif;min-height:42px;padding:8px 16px;border-radius:999px;border:2px solid #0a3a22;background:#fff;color:#0a3a22;cursor:pointer;touch-action:manipulation}.cupf button small{font-weight:700;opacity:.7;margin-left:4px}.cupf button[aria-pressed="true"]{background:#0a3a22;color:#ffcd00}.cupf button:focus-visible{outline:3px solid #ffcd00;outline-offset:2px}
 .cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
 .cup{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden}
 .cup .l{padding:16px;display:flex;flex-direction:column;gap:6px}
@@ -558,8 +559,8 @@ button,a,label,summary{touch-action:manipulation}
         <label>Categoria <select class="inp" id="fcat"></select></label>
         <label>Loja <select class="inp" id="floja"><option value="all">Todas</option><option value="ml">Mercado Livre</option><option value="amz">Amazon</option><option value="sh">Shopee</option></select></label>
         <label>Ordenar <select class="inp" id="sort">
+            <option value="pct" selected>Maior desconto (%)</option>
             <option value="new">Mais recentes</option>
-            <option value="pct">Maior desconto (%)</option>
             <option value="save">Maior economia (R$)</option>
             <option value="low">Menor preço</option>
           </select></label>
@@ -576,6 +577,7 @@ button,a,label,summary{touch-action:manipulation}
   <section class="view band" id="v-cupons"><div class="wrap">
     <h2 class="h2">Cupons do Gauchinho</h2>
     <p class="note" style="margin:0 0 20px">Copie o código e cole no carrinho da loja. Os cupons já aparecem aplicados nas ofertas em que valem.</p>
+    <div class="cupf" id="cupf" role="group" aria-label="Filtrar cupons por loja"></div>
     <div class="cups" id="cups"></div>
   </div></section>
 
@@ -942,8 +944,12 @@ function heroStats(){const cup=(location.hash.slice(1)==='cupons'),ht=$('heroTot
 function ajustaValor(el){el.style.fontSize='';requestAnimationFrame(()=>{let f=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&f>14&&n<20){f-=1;n++;el.style.fontSize=f+'px'}})}
 addEventListener('resize',()=>{const h=$('heroTotal');if(h)ajustaValor(h)});
 /* cupons */
+let cupLoja='all';
 function renderCups(){
-  const L=[...D.cupons].sort((a,b)=>vencido(a)-vencido(b)||(a.validade||'9').localeCompare(b.validade||'9'));
+  const vivos=D.cupons.filter(c=>!vencido(c)),cnt=k=>vivos.filter(c=>k==='all'||c.loja===k).length;
+  const lojas=['all',...Object.keys(STORES).filter(k=>cnt(k))];if(!lojas.includes(cupLoja))cupLoja='all';
+  $('cupf').innerHTML=lojas.map(k=>`<button type="button" data-cuploja="${k}" aria-pressed="${k===cupLoja}">${k==='all'?'Todas as lojas':esc(STORES[k].n)}<small>${cnt(k)}</small></button>`).join('');
+  const L=[...D.cupons].filter(c=>cupLoja==='all'||c.loja===cupLoja).sort((a,b)=>vencido(a)-vencido(b)||(a.validade||'9').localeCompare(b.validade||'9'));
   $('cups').innerHTML=L.length?L.map(c=>{const s=STORES[c.loja]||STORES.ml,x=vencido(c),n=D.produtos.filter(p=>noAr(p)&&vale(c,p)).length;return `<div class="cup${x?' exp':''}">
     <div class="l"><span class="store s-${esc(c.loja)}" style="position:static;align-self:flex-start">${esc(s.n)}</span>
       <span class="val">${esc(valTxt(c))}</span>
@@ -1118,7 +1124,7 @@ function girarBalao(){const b=$('bubble');if(!b||b.classList.contains('sai'))ret
 function iniciaBalao(){if(bubT)return;bubT=setInterval(()=>{if(!document.hidden)girarBalao()},6000)}
 /* barrinha do Telegram no celular */
 function iniciaTg(){if(load('tgbar:fechou',0)>Date.now()-864e5)return;const b=document.createElement('div');b.className='tgbar';b.hidden=true;
-  b.innerHTML=`<img src="logo-mini.webp" alt="" width="36" height="36"><span><b>Ofertas na hora no Telegram</b><small>O Gauchinho avisa quando aparece promoção boa</small></span><a href="https://t.me/gauchinhodapromo" target="_blank" rel="noopener" data-clk="telegram-barra">Entrar</a><button type="button" aria-label="Fechar aviso do Telegram">×</button>`;
+  b.innerHTML=`<img src="logo-mini.webp" alt="" width="36" height="36"><span><b>Ofertas no Telegram</b><small>Entre no canal e o Gauchinho te avisa das melhores ofertas a cada hora</small></span><a href="https://t.me/gauchinhodapromo" target="_blank" rel="noopener" data-clk="telegram-barra">Entrar</a><button type="button" aria-label="Fechar aviso do Telegram">×</button>`;
   document.body.appendChild(b);b.querySelector('button').onclick=()=>{b.hidden=true;save('tgbar:fechou',Date.now())};
   const ver=()=>{const v=location.hash.slice(1),ok=scrollY>700&&(!v||v==='ofertas'||v==='cupons'||/^oferta-/.test(v))&&$('gate').hidden;if(b.hidden===ok)b.hidden=!ok};addEventListener('scroll',ver,{passive:true});addEventListener('hashchange',ver);ver()}
 function render(){renderGrid();renderCups();renderGuest();renderAdmin();renderSite();if(user&&!editing)renderConta()}
@@ -1126,6 +1132,7 @@ function render(){renderGrid();renderCups();renderGuest();renderAdmin();renderSi
 /* selects */
 $('fcat').innerHTML='<option value="all">Todas</option>'+opts(CATS);
 $('floja').addEventListener('change',()=>{filtro=$('floja').value;renderGrid()});
+$('cupf').addEventListener('click',e=>{const b=e.target.closest('[data-cuploja]');if(!b)return;cupLoja=b.dataset.cuploja;renderCups()});
 $('btnBusca').addEventListener('click',()=>{const bx=$('buscaBox'),fora=location.hash&&location.hash!=='#ofertas';if(fora)location.hash='ofertas';const abrir=fora||bx.hidden;bx.hidden=!abrir;if(!abrir&&$('q').value){$('q').value='';renderGrid()}$('btnBusca').setAttribute('aria-expanded',abrir);if(abrir){setTimeout(()=>{bx.scrollIntoView({block:'center',behavior:'smooth'});$('q').focus()},80)}});
 $('lpQ').addEventListener('input',renderAdmin);$('lpF').addEventListener('change',renderAdmin);
 const fp=$('fp'),fc=$('fc');
