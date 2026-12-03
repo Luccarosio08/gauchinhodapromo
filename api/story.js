@@ -93,7 +93,7 @@ export function montarArte(p, n, foto, gaucho) {
           h('div', { display: 'flex', marginTop: 30, marginLeft: 10, alignItems: 'center' },
             h('div', { display: 'flex', fontFamily: 'Anton', fontSize: 80, color: '#ffffff', textShadow: '0 6px 0 #8b1510' },
               'LINK NA ', h('span', { color: '#ffcd00', marginLeft: 18 }, 'BIO')),
-            h('div', { display: 'flex', marginLeft: 22, width: 0, height: 0, borderLeft: '30px solid transparent', borderRight: '30px solid transparent', borderBottom: '46px solid #ffcd00' }, '')),
+            img('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDY0IDgwIj48cGF0aCBkPSJNMzIgMiBMNjIgNDAgTDQ0IDQwIEw0NCA3OCBMMjAgNzggTDIwIDQwIEwyIDQwIFoiIGZpbGw9IiNmZmNkMDAiIHN0cm9rZT0iIzhiMTUxMCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+', { width: 56, height: 70, marginLeft: 22 })),
           h('div', { display: 'flex', marginTop: 14, marginLeft: 10, fontSize: 36, fontWeight: 700, color: '#0a3a22', background: '#ffcd00', padding: '10px 26px', borderRadius: 22 }, '@gauchinhodapromo'))),
       h('div', { display: 'flex', position: 'absolute', bottom: 24, left: 0, right: 0, justifyContent: 'center', fontSize: 24, color: '#d8efe0', fontWeight: 500 }, 'Preço pode mudar a qualquer momento. Confira no link.'),
     );
