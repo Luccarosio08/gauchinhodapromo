@@ -53,7 +53,7 @@ function enfeites(natal) {
   }, ''));
   const neve = Array.from({ length: 46 }, (_, i) => {
     const s = 4 + ((i * 7) % 8);
-    return h('div', { display: 'flex', position: 'absolute', left: (i * 263) % W, top: 90 + ((i * 397) % (H - 120)), width: s, height: s, borderRadius: s, background: 'rgba(255,255,255,0.55)' }, '');
+    return h('div', { display: 'flex', position: 'absolute', left: (i * 263) % W, top: 90 + ((i * 397) % 860), width: s, height: s, borderRadius: s, background: 'rgba(255,255,255,0.55)' }, '');
   });
   return [...neve, ...luzes];
 }
