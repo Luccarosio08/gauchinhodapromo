@@ -64,7 +64,10 @@ export function montarArte(p, n, foto, gaucho) {
       h('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 150 },
         h('div', { display: 'flex', fontFamily: 'Anton', fontSize: 92, color: '#ffffff', textShadow: '0 7px 0 #8b1510' },
           'OLHA ESSE ', h('span', { color: '#ffcd00', marginLeft: 22 }, 'PREÇO!')),
-        h('div', { display: 'flex', marginTop: 14, fontSize: 38, fontWeight: 700, padding: '10px 34px', borderRadius: 999, background: loja.bg, color: loja.c }, loja.t)),
+        h('div', { display: 'flex', marginTop: 14, alignItems: 'center' },
+          h('div', { display: 'flex', fontSize: 38, fontWeight: 700, padding: '10px 34px', borderRadius: 999, background: loja.bg, color: loja.c }, loja.t),
+          h('div', { display: 'flex', marginLeft: 16, fontSize: 34, fontWeight: 700, padding: '12px 30px', borderRadius: 999, background: '#ffffff', color: '#007a33', border: '4px solid #ffcd00' },
+            'JÁ TÁ NO SITE · Nº ' + n))),
       // cartão
       h('div', {
         display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', marginTop: 44, width: 900, padding: '34px 36px 30px',
@@ -95,7 +98,7 @@ export function montarArte(p, n, foto, gaucho) {
               'RESPONDE ', h('span', { color: '#ffcd00', marginLeft: 18 }, '"QUERO"')),
             img('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDY0IDgwIj48cGF0aCBkPSJNMzIgMiBMNjIgNDAgTDQ0IDQwIEw0NCA3OCBMMjAgNzggTDIwIDQwIEwyIDQwIFoiIGZpbGw9IiNmZmNkMDAiIHN0cm9rZT0iIzhiMTUxMCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+', { width: 56, height: 70, marginLeft: 22, transform: 'rotate(180deg)' })),
           h('div', { display: 'flex', marginTop: 14, marginLeft: 10, fontSize: 36, fontWeight: 700, color: '#0a3a22', background: '#ffcd00', padding: '10px 26px', borderRadius: 22 }, 'que eu te mando o link no direct!'),
-          h('div', { display: 'flex', marginTop: 12, marginLeft: 14, fontSize: 30, fontWeight: 600, color: '#ffffff' }, 'ou pega o link do site na bio'))),
+          h('div', { display: 'flex', marginTop: 12, marginLeft: 14, fontSize: 30, fontWeight: 600, color: '#ffffff' }, 'ou pega no site: link na bio'))),
       h('div', { display: 'flex', position: 'absolute', bottom: 24, left: 0, right: 0, justifyContent: 'center', fontSize: 24, color: '#d8efe0', fontWeight: 500 }, 'Preço pode mudar a qualquer momento. @gauchinhodapromo'),
     );
 
