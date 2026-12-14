@@ -1169,11 +1169,20 @@ addEventListener('popstate',route);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&gateOn)showGate(false)});
 
 /* cliques */
+/* de onde a pessoa veio: ?utm_source=instagram&utm_medium=bio (guarda na sessão) ou, sem isso, o site que mandou */
+const ORIG=(()=>{const lim=v=>v?String(v).toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40)||null:null;
+  let o=null;try{o=JSON.parse(sessionStorage.getItem('gp-origem')||'null')}catch(e){}
+  try{const q=new URLSearchParams(location.search),s=lim(q.get('utm_source')),m=lim(q.get('utm_medium')||q.get('utm_campaign'));
+    if(s){o={origem:s,campanha:m}}
+    else if(!o){const r=document.referrer?new URL(document.referrer).hostname.replace(/^(www|l|lm|m)\./,''):'';
+      if(r&&r!==location.hostname)o={origem:lim(r),campanha:null}}
+    if(o)sessionStorage.setItem('gp-origem',JSON.stringify(o))}catch(e){}
+  return o||{origem:null,campanha:null}})();
 document.addEventListener('click',e=>{const g=e.target.closest('a[data-clk]');if(!g)return;const id=String(g.dataset.clk).slice(0,80);
   K[id]=(K[id]||0)+1;save(CLQ,K);
   if(isAdmin)return;   // os cliques do dono não entram na contagem
   const p=D.produtos.find(x=>x.id===id);
-  try{fetch(SB_URL+'/rest/v1/cliques',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({oferta_id:id,loja:p&&STORES[p.loja]?p.loja:null})}).catch(()=>{})}catch(err){}});
+  try{fetch(SB_URL+'/rest/v1/cliques',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({oferta_id:id,loja:p&&STORES[p.loja]?p.loja:null,origem:ORIG.origem,campanha:ORIG.campanha})}).catch(()=>{})}catch(err){}});
 /* contagem de cliques de todos os visitantes (só o administrador consegue ler) */
 let CK={},CKH={},ckOk=false;
 async function carregarCliques(){if(!isAdmin||!SB)return;try{const {data,error}=await SB.rpc('cliques_resumo',{dias:7});if(error)return;CK={};CKH={};(data||[]).forEach(r=>{CK[r.oferta_id]=+r.total||0;CKH[r.oferta_id]=+r.hoje||0});ckOk=true;renderAdmin()}catch(e){}}
