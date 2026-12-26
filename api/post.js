@@ -29,7 +29,9 @@ async function fontes() {
 }
 let gauchoCache = null;
 async function imagem(url, w, h, fundo) {
-  const buf = Buffer.from(await (await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } })).arrayBuffer());
+  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`foto ${r.status}: ${url}`);
+  const buf = Buffer.from(await r.arrayBuffer());
   const opts = fundo ? { fit: 'contain', background: fundo } : { fit: 'inside' };
   const png = await sharp(buf).resize(w, h, opts).png().toBuffer();
   return 'data:image/png;base64,' + png.toString('base64');
@@ -134,7 +136,10 @@ export default async function handler(req, res) {
     if (req.query.capa) {
       const ps = String(req.query.ns || '').split(',').map(Number).map(n => porN.get(n)).filter(p => p && p.loja !== 'amz' && p.foto);
       if (!ps.length) { res.status(404).send('nenhuma oferta encontrada'); return; }
-      const fotos = await Promise.all(ps.slice(0, 6).map(p => imagem(p.foto, 400, 400, '#ffffff')));
+      // uma foto que não baixa (link da loja fora do ar) não derruba a capa: fica só sem ela
+      const fotos = (await Promise.allSettled(ps.slice(0, 6).map(p => imagem(p.foto, 400, 400, '#ffffff'))))
+        .filter(r => r.status === 'fulfilled').map(r => r.value);
+      if (!fotos.length) { res.status(404).send('nenhuma foto das ofertas baixou'); return; }
       arte = arteCapa(fotos, gauchoCache, String(req.query.titulo || 'TOP 5 DO DIA').slice(0, 30), natal);
     } else {
       const p = porN.get(Number(req.query.n));
