@@ -559,7 +559,8 @@ button,a,label,summary{touch-action:manipulation}
         <label>Categoria <select class="inp" id="fcat"></select></label>
         <label>Loja <select class="inp" id="floja"><option value="all">Todas</option><option value="ml">Mercado Livre</option><option value="amz">Amazon</option><option value="sh">Shopee</option></select></label>
         <label>Ordenar <select class="inp" id="sort">
-            <option value="save" selected>Maior economia (R$)</option>
+            <option value="mix" selected>Lojas misturadas</option>
+            <option value="save">Maior economia (R$)</option>
             <option value="pct">Maior desconto (%)</option>
             <option value="new">Mais recentes</option>
             <option value="low">Menor preço</option>
@@ -911,8 +912,11 @@ function renderGrid(){
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value,fc=$('fcat').value,sc=$('soCupom').checked;
   const cf=cupF&&D.cupons.find(c=>c.id===cupF);
   const qn=q.replace(/^(n[ºo°]?\s*|#)/,'');let L=D.produtos.filter(noAr).map(p=>({p,k:calc(p)})).filter(({p,k})=>(filtro==='all'||p.loja===filtro)&&(fc==='all'||p.cat===fc)&&(p.nome.toLowerCase().includes(q)||(qn!==''&&String(p.n)===qn))&&(!sc||k.m||k.mc)&&(!cf||vale(cf,p)));
-  const by={new:(a,b)=>b.p.t-a.p.t,pct:(a,b)=>b.k.pct-a.k.pct,save:(a,b)=>b.k.eco-a.k.eco,low:(a,b)=>a.k.fin-b.k.fin}[so];
+  const by={new:(a,b)=>b.p.t-a.p.t,pct:(a,b)=>b.k.pct-a.k.pct,save:(a,b)=>b.k.eco-a.k.eco,low:(a,b)=>a.k.fin-b.k.fin}[so==='mix'?'save':so];
   L.sort((a,b)=>(!!b.p.destaque-!!a.p.destaque)||by(a,b));
+  /* lojas misturadas: uma do Mercado Livre, uma da Shopee e, de vez em quando, uma da Amazon; cada loja na sua ordem de maior economia */
+  if(so==='mix'){const vez={},ord={ml:0,sh:1,amz:2};L.forEach(x=>{if(!x.p.destaque)x.vez=vez[x.p.loja]=(vez[x.p.loja]||0)+(x.p.loja==='amz'?4:1)});
+    L.sort((a,b)=>(!!b.p.destaque-!!a.p.destaque)||(a.p.destaque?0:a.vez-b.vez||ord[a.p.loja]-ord[b.p.loja]))}
   $('cupBanner').innerHTML=cf?`<div class="banner"><span>Ofertas em que o cupom <b>${esc(cf.codigo)}</b> vale</span><button class="mini" data-clearcup>Ver todas</button></div>`:'';
   const semFiltro=filtro==='all'&&fc==='all'&&!q&&!sc&&!cf;
   /* até 4 destaques: 1 = cartão grande; 2 a 4 = faixa "Destaques do Gauchinho" */
